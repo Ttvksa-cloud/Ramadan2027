@@ -97,8 +97,8 @@ pre.t{white-space:pre-wrap;font-family:inherit;margin:0;color:#e8e4f4}
    الإعداد: بعد ما ننشئ مشروع Supabase نحط الرابط والمفتاح العام هنا.
    لو تركتيهم فاضيين يشتغل الموقع بنسخة تجريبية (بيانات وهمية).
    ===================================================================== */
-const SUPABASE_URL = "";   // مثال: https://xxxx.supabase.co
-const SUPABASE_KEY = "";   // المفتاح العام فقط: يبدأ بـ sb_publishable_
+const SUPABASE_URL = "https://aschrzetggwobynmmzdb.supabase.co";
+const SUPABASE_KEY = "sb_publishable_UwP1vUbCwXlE-gjB6wD3Sw_Y3usQLJp";   // مفتاح عام، آمن يكون ظاهر
 /* ===================================================================== */
 
 const DEMO = !SUPABASE_URL || !SUPABASE_KEY || /[?&]demo\b/.test(location.search);
@@ -132,17 +132,14 @@ function realApi() {
   return {
     async init() {
       await loadScript(SB_CDN);
-      sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
-      const { data } = await sb.auth.getSession();
-      return !!data.session;
+      sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
+      return true;
     },
-    async anon() { const { data } = await sb.auth.getSession(); if (!data.session) must(await sb.auth.signInAnonymously()); },
     async select(t) { return must(await sb.from(t).select("*").order(ORDER[t] || "id")); },
     async insert(t, row) { return must(await sb.from(t).insert(row).select().single()); },
     async update(t, match, patch) { const d = must(await sb.from(t).update(patch).match(match).select()); return d[0]; },
     async upsert(t, row, onConflict) { const d = must(await sb.from(t).upsert(row, { onConflict }).select()); return d[0]; },
     async del(t, match) { must(await sb.from(t).delete().match(match)); },
-    async rpc(n, a) { return must(await sb.rpc(n, a || {})); },
     async upload(blob, folder) {
       const path = folder + "/" + uid() + ".jpg";
       must(await sb.storage.from(BUCKET).upload(path, blob, { contentType: "image/jpeg", upsert: false }));
@@ -153,15 +150,14 @@ function realApi() {
       const d = must(await sb.storage.from(BUCKET).createSignedUrls(paths, 3600));
       d.forEach(x => { if (x.signedUrl) out[x.path] = x.signedUrl; });
       return out;
-    },
-    async signOut() { await sb.auth.signOut(); }
+    }
   };
 }
 
 function demoApi() {
-  const names = ["المديرة", "أمي", "نورة", "سارة", "فهد", "ريم"];
+  const names = ["أمي", "أبي", "نورة", "سارة", "فهد", "ريم"];
   const T = {
-    members: names.map((n, i) => ({ id: i + 1, name: n, is_admin: i === 0, sort: i + 1 })),
+    members: names.map((n, i) => ({ id: i + 1, name: n, sort: i + 1 })),
     app_settings: [{ id: 1, rota_visible: true, ramadan_start: null }],
     recipes: [
       { id: uid(), name: "كبسة دجاج", category: "رئيسيات", ingredients: "دجاج\nرز بسمتي\nبهارات كبسة\nبصل وطماطم", steps: "نحمّر الدجاج، نضيف البصل والبهارات، نضيف الرز والماء ونتركها على نار هادية.", source_url: "", photos: [], notes: "", substitutes: "", servings: 6, prep_minutes: 60, tried: true, created_at: "2026-12-01T10:00:00Z" },
@@ -173,81 +169,41 @@ function demoApi() {
     rota: Array.from({ length: 30 }, (_, i) => ({ day: i + 1, member_id: (i % 6) + 1, done: false })),
     meal_log: [], restaurant_orders: [], ideas: []
   };
-  let user = null, signed = false, famCode = "demo1234", admCode = "admin1234";
   const blobs = {};
   const copy = x => JSON.parse(JSON.stringify(x));
   const pk = { app_settings: ["id"], members: ["id"], plan_slots: ["day", "slot"], rota: ["day"], meal_log: ["day"] };
   const matchRow = (r, m) => Object.keys(m).every(k => r[k] === m[k]);
-  const need = () => { if (!user) throw new Error("not_member"); };
-  const adm = () => { need(); if (!user.is_admin) throw new Error("admin_only"); };
   return {
-    async init() { return signed; },
-    async anon() { signed = true; },
-    async select(t) {
-      if (t !== "members" || true) need();
-      if (t === "rota" && !T.app_settings[0].rota_visible && !user.is_admin) return [];
-      return copy(T[t]);
-    },
+    async init() { return true; },
+    async select(t) { return copy(T[t]); },
     async insert(t, row) {
-      need();
       if (t === "restaurant_orders" && !String(row.invoice_path || "").trim()) throw new Error("invoice required");
       const r = Object.assign({ id: uid(), created_at: new Date().toISOString() }, copy(row));
       T[t].push(r); return copy(r);
     },
-    async update(t, match, patch) {
-      need(); if (t === "members" || t === "app_settings" || t === "rota") adm();
-      const r = T[t].find(x => matchRow(x, match)); if (!r) return null; Object.assign(r, copy(patch)); return copy(r);
-    },
+    async update(t, match, patch) { const r = T[t].find(x => matchRow(x, match)); if (!r) return null; Object.assign(r, copy(patch)); return copy(r); },
     async upsert(t, row) {
-      need(); const keys = pk[t] || ["id"]; const m = {}; keys.forEach(k => m[k] = row[k]);
+      const keys = pk[t] || ["id"]; const m = {}; keys.forEach(k => m[k] = row[k]);
       let r = T[t].find(x => matchRow(x, m));
       if (r) Object.assign(r, copy(row)); else { r = copy(row); T[t].push(r); }
       return copy(r);
     },
-    async del(t, match) { need(); T[t] = T[t].filter(x => !matchRow(x, match)); },
-    async rpc(n, a) {
-      a = a || {};
-      if (n === "list_members") return copy(T.members.map(m => ({ id: m.id, name: m.name, is_admin: m.is_admin })));
-      if (n === "join_family") {
-        const m = T.members.find(x => x.id === a.p_member_id);
-        if (!m) return { ok: false, reason: "no_member" };
-        if (a.p_code !== (m.is_admin ? admCode : famCode)) return { ok: false, reason: "wrong_code" };
-        user = { member_id: m.id, name: m.name, is_admin: m.is_admin };
-        return { ok: true, member_id: m.id, name: m.name, is_admin: m.is_admin };
-      }
-      if (n === "my_profile") return user ? copy(user) : null;
-      if (n === "leave_family") { user = null; return null; }
-      if (n === "set_family_code") { adm(); if ((a.p_new || "").length < 6) throw new Error("code_too_short"); famCode = a.p_new; return null; }
-      if (n === "set_admin_code") { adm(); if ((a.p_new || "").length < 6) throw new Error("code_too_short"); admCode = a.p_new; return null; }
-      if (n === "sign_out_other_devices") { adm(); return 0; }
-      if (n === "set_rota_visible") { adm(); T.app_settings[0].rota_visible = !!a.p_visible; return null; }
-      if (n === "set_rota_done") {
-        need(); const r = T.rota.find(x => x.day === a.p_day);
-        if (!(user.is_admin || (r && r.member_id === user.member_id))) throw new Error("not_your_day");
-        r.done = !!a.p_done; return null;
-      }
-      throw new Error("unknown rpc " + n);
-    },
-    async upload(blob, folder) { need(); const p = folder + "/" + uid() + ".jpg"; blobs[p] = URL.createObjectURL(blob); return p; },
-    async urls(paths) { const o = {}; paths.forEach(p => { if (blobs[p]) o[p] = blobs[p]; }); return o; },
-    async signOut() { signed = false; user = null; }
+    async del(t, match) { T[t] = T[t].filter(x => !matchRow(x, match)); },
+    async upload(blob, folder) { const p = folder + "/" + uid() + ".jpg"; blobs[p] = URL.createObjectURL(blob); return p; },
+    async urls(paths) { const o = {}; paths.forEach(p => { if (blobs[p]) o[p] = blobs[p]; }); return o; }
   };
 }
 const api = DEMO ? demoApi() : realApi();
 
 /* ================================ الحالة ================================ */
-const S = { ready: false, user: null, tab: "today", cat: "الكل", day: 1, data: {}, settings: { rota_visible: true, ramadan_start: null }, urls: {}, members: [], login: { code: "", member: null, msg: "" }, draft: null, netErr: "" };
+const S = { ready: false, tab: "today", cat: "الكل", day: 1, data: {}, settings: { rota_visible: true, ramadan_start: null }, urls: {}, draft: null, draftOpen: false, netErr: "" };
 const D = () => S.data;
 const memberName = id => (D().members || []).find(m => m.id === id)?.name || "—";
 const recipeById = id => (D().recipes || []).find(r => r.id === id);
 
 function errMsg(e) {
   const m = String((e && (e.message || e.error_description || e.code)) || e);
-  if (/admin_only/.test(m)) return "هذي الصلاحية للمديرة فقط";
-  if (/not_your_day/.test(m)) return "هذا مو يومك. المديرة تقدر تغيّره";
-  if (/code_too_short/.test(m)) return "الرمز لازم يكون 6 خانات أو أكثر";
-  if (/row-level security|permission denied|not_member/.test(m)) return "ما عندك صلاحية، ادخلي بالرمز من جديد";
-  if (/JWT|expired|not authenticated/i.test(m)) return "انتهت الجلسة، ادخلي من جديد";
+  if (/row-level security|permission denied/.test(m)) return "ما انحفظ. غالباً إعداد قاعدة البيانات ناقص، صوّري الشاشة وأرسليها لي";
   if (/duplicate key|already exists|unique/i.test(m)) return "الاسم مكرر، جربي اسم ثاني";
   if (/invoice/i.test(m)) return "لازم ترفعين صورة الفاتورة";
   if (/network|fetch|Failed to/i.test(m)) return "ما فيه اتصال بالإنترنت";
@@ -261,13 +217,8 @@ function toast(msg, bad) {
 async function run(fn, btn) {
   if (btn) btn.disabled = true;
   try { return await fn(); }
-  catch (e) {
-    console.error(e);
-    if (/JWT|expired|not_member|row-level security|permission denied/i.test(String(e && e.message))) {
-      if (S.user) { S.user = null; closeModal(); await showLogin(); toast("انتهت الجلسة، ادخلي من جديد", true); return; }
-    }
-    toast(errMsg(e), true);
-  } finally { if (btn) btn.disabled = false; }
+  catch (e) { console.error(e); toast(errMsg(e), true); }
+  finally { if (btn) btn.disabled = false; }
 }
 
 /* ============================== واجهة عامة ============================== */
@@ -325,33 +276,7 @@ function photoField(folder, label, max) {
   return `<div><label class="l">${esc(label)}</label><div id="thumbs" class="thumbs">${photoThumbs((S.draft || {}).photos, true)}</div><div class="row" style="margin-top:8px"><label class="btn ghost small" style="display:inline-flex;align-items:center;cursor:pointer">إضافة صورة<input type="file" accept="image/*" ${max === 1 ? "" : "multiple"} data-change="photos" data-folder="${folder}" style="position:absolute;opacity:0;width:1px;height:1px"></label><span id="up-state" class="muted"></span></div></div>`;
 }
 
-/* ================================ الدخول ================================ */
-function loginView() {
-  const L = S.login;
-  return `<div class="login">
-  <div class="center"><svg width="68" height="68" viewBox="0 0 44 44" role="img" aria-label="هلال"><path d="M28 5 A18 18 0 1 0 39 30 A14 14 0 1 1 28 5 Z" fill="#e0b04f"/></svg>
-  <h1 style="font-size:34px;margin-top:8px">سفرتنا في رمضان</h1><div class="muted">للعائلة فقط</div></div>
-  ${DEMO ? `<div class="demo" style="border-radius:12px">نسخة تجريبية. رمز العائلة: demo1234 ورمز المديرة: admin1234</div>` : ""}
-  ${S.netErr ? `<div class="card" style="border-color:#6a3a50;color:var(--red)">${esc(S.netErr)}</div>` : ""}
-  <form class="form" data-form="login" autocomplete="off">
-    <div><label class="l" for="lc">رمز العائلة</label><input class="field" id="lc" name="code" type="password" autocomplete="off" value="${esc(L.code)}" data-input="login-code" style="text-align:center;letter-spacing:3px"></div>
-    <div><span class="l">من أنتِ؟</span><div class="row" role="group" aria-label="اختاري اسمك">${S.members.map(m => `<button type="button" class="chip ${L.member === m.id ? "on" : ""}" aria-pressed="${L.member === m.id}" data-act="pick-member" data-id="${m.id}">${esc(m.name)}${m.is_admin ? " (المديرة)" : ""}</button>`).join("")}</div></div>
-    ${L.member && (S.members.find(m => m.id === L.member) || {}).is_admin ? `<div class="muted" style="font-size:14px">المديرة تدخل برمز المديرة (مو رمز العائلة).</div>` : ""}
-    ${L.msg ? `<div role="alert" style="color:var(--red);font-weight:600">${esc(L.msg)}</div>` : ""}
-    <button class="btn" type="submit" style="width:100%;min-height:52px">دخول</button>
-    <div class="muted center" style="font-size:13px">تدخلين مرة وحدة من كل جهاز، وبعدها يتذكرك الموقع.</div>
-  </form></div>`;
-}
-async function showLogin() {
-  S.login = { code: "", member: null, msg: "" }; S.netErr = "";
-  try { await api.anon(); S.members = await api.rpc("list_members"); }
-  catch (e) { console.error(e); S.members = []; S.netErr = /network/.test(String(e.message)) ? "ما فيه اتصال بالإنترنت، جربي مرة ثانية" : "تعذر تجهيز شاشة الدخول: " + errMsg(e); }
-  S.user = null; S.ready = true; render();
-}
-async function afterLogin(profile) {
-  S.user = profile;
-  await loadAll(); S.tab = "today"; render(); refreshPhotos();
-}
+/* ================================ التحميل ================================ */
 async function loadAll() {
   const names = Object.keys(ORDER);
   const res = await Promise.all(names.map(n => api.select(n)));
@@ -363,12 +288,12 @@ async function loadAll() {
 function render() {
   const app = $("#app");
   if (!S.ready) { app.innerHTML = `<div class="login center muted" style="justify-content:center">جاري التحميل...</div>`; return; }
-  if (!S.user) { app.innerHTML = loginView(); return; }
+  if (S.netErr) { app.innerHTML = `<div class="login center"><h1>سفرتنا في رمضان</h1><div class="card" style="color:var(--red)">${esc(S.netErr)}</div><button class="btn" data-act="retry">إعادة المحاولة</button></div>`; return; }
   const views = { today: vToday, recipes: vRecipes, plan: vPlan, alts: vAlts, shop: vShop, rota: vRota, log: vLog, rest: vRest, ideas: vIdeas };
   app.innerHTML = `${DEMO ? `<div class="demo">نسخة تجريبية، بيانات وهمية وما تنحفظ</div>` : ""}
   <header class="top"><div class="wrap">
-    <div class="brand"><svg width="44" height="44" viewBox="0 0 44 44" role="img" aria-label="هلال"><path d="M28 5 A18 18 0 1 0 39 30 A14 14 0 1 1 28 5 Z" fill="#e0b04f"/></svg><div><h1>سفرتنا في رمضان</h1><small>أهلاً ${esc(S.user.name)}</small></div></div>
-    <div class="row">${S.user.is_admin ? `<button class="btn ghost small" data-act="settings">إعدادات المديرة</button>` : ""}<button class="btn ghost small" data-act="logout">تسجيل الخروج</button></div>
+    <div class="brand"><svg width="44" height="44" viewBox="0 0 44 44" role="img" aria-label="هلال"><path d="M28 5 A18 18 0 1 0 39 30 A14 14 0 1 1 28 5 Z" fill="#e0b04f"/></svg><div><h1>سفرتنا في رمضان</h1><small>تنظيم العائلة لشهر رمضان</small></div></div>
+    <div class="row"><button class="btn ghost small" data-act="settings">الإعدادات</button></div>
   </div></header>
   <div class="wrap"><nav class="nav" aria-label="الأقسام">${TABS.map(t => `<button class="pill ${S.tab === t[0] ? "on" : ""}" data-act="tab" data-t="${t[0]}" ${S.tab === t[0] ? 'aria-current="page"' : ""}>${t[1]}</button>`).join("")}</nav>
   <main>${views[S.tab]()}</main></div>`;
@@ -392,8 +317,8 @@ function vToday() {
   const cooked = logs.filter(l => l.kind === "home").length, out = logs.filter(l => l.kind === "out").length;
   const left = (d.shopping_items || []).filter(i => !i.bought).length;
   const rota = (d.rota || []).find(r => r.day === day);
-  const rotaOk = S.user.is_admin || S.settings.rota_visible;
-  return `<div class="row" style="justify-content:space-between"><h2>${tn ? `سفرة اليوم ${tn}` : `سفرة اليوم ${day}`}</h2>${tn ? "" : `<span class="muted">${S.user.is_admin ? "حددي تاريخ بداية رمضان من إعدادات المديرة عشان يعرف اليوم لحاله" : "المديرة ما حددت تاريخ بداية رمضان بعد"}</span>`}</div>
+  const rotaOk = S.settings.rota_visible;
+  return `<div class="row" style="justify-content:space-between"><h2>${tn ? `سفرة اليوم ${tn}` : `سفرة اليوم ${day}`}</h2>${tn ? "" : `<span class="muted">${S.settings.ramadan_start ? "اليوم خارج أيام رمضان (البداية " + esc(S.settings.ramadan_start) + ")، فاختاري يوم تتفرجين عليه" : "حددي تاريخ بداية رمضان من «الإعدادات» عشان يعرف اليوم لحاله"}</span>`}</div>
   ${tn ? "" : dayChips("sel-day", day)}
   <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:stretch">
     <section class="card" style="flex:2 1 520px"><div class="grid w3">${SLOTS.map(s => `<div class="cell"><span class="muted" style="font-size:13px">${s[1]}</span><b>${esc(planText(day, s[0])) || '<span class="muted">—</span>'}</b></div>`).join("")}</div>${planText(day, "notes") ? `<p class="muted" style="margin-bottom:0">ملاحظات: ${esc(planText(day, "notes"))}</p>` : ""}</section>
@@ -412,7 +337,7 @@ function vRecipes() {
 function vPlan() {
   const d = S.day, recs = D().recipes || [];
   return `<h2>خطة رمضان، 30 يوم</h2>${dayChips("sel-day", d)}
-  <section class="card form"><div class="row" style="justify-content:space-between"><h3>اليوم ${d}</h3><span class="muted">الطباخة: ${S.user.is_admin || S.settings.rota_visible ? esc(memberName(((D().rota || []).find(r => r.day === d) || {}).member_id)) : "—"}</span></div>
+  <section class="card form"><div class="row" style="justify-content:space-between"><h3>اليوم ${d}</h3><span class="muted">الطباخة: ${S.settings.rota_visible ? esc(memberName(((D().rota || []).find(r => r.day === d) || {}).member_id)) : "—"}</span></div>
   <div class="grid">${SLOTS.map(s => {
     const cur = (D().plan_slots || []).find(x => x.day === d && x.slot === s[0]) || {};
     const near = recs.filter(r => s[2].includes(r.category)), far = recs.filter(r => !s[2].includes(r.category));
@@ -438,17 +363,12 @@ function vShop() {
   ${done ? `<div><button class="btn danger small" data-act="shop-clear">حذف كل اللي اشتريناه (${done})</button></div>` : ""}`;
 }
 function vRota() {
-  const vis = S.settings.rota_visible, adm = S.user.is_admin, rota = D().rota || [], tn = todayNum();
-  const head = `<div class="row" style="justify-content:space-between"><h2>جدول توزيع الطبخ</h2>${adm ? `<button class="btn" data-act="rota-vis">${vis ? "إخفاء الجدول عن العائلة" : "إظهار الجدول للعائلة"}</button>` : ""}</div>`;
-  if (!vis && !adm) return head + `<div class="card"><h3>الجدول مخفي حالياً</h3><p class="muted" style="margin:6px 0 0">المديرة بتظهره لما يكون جاهز.</p></div>`;
-  const members = D().members || [];
-  return head + (!vis ? `<div class="card" style="border-color:var(--gold)">الجدول مخفي عن العائلة. أنتِ بس تشوفينه.</div>` : "") +
-    `<div class="grid w3" style="grid-template-columns:repeat(auto-fill,minmax(170px,1fr))">${rota.map(r => {
-      const mine = r.member_id === S.user.member_id;
-      return `<div class="cell ${r.done ? "done" : r.day === tn ? "now" : ""}"><span class="muted" style="font-size:13px">يوم ${r.day}${r.day === tn ? " (اليوم)" : ""}</span>
-      ${adm ? `<select class="field" aria-label="طباخة يوم ${r.day}" data-change="rota-set" data-d="${r.day}">${members.map(m => `<option value="${m.id}" ${m.id === r.member_id ? "selected" : ""}>${esc(m.name)}</option>`).join("")}</select>` : `<b style="font-size:18px">${esc(memberName(r.member_id))}</b>`}
-      ${adm || mine ? `<button class="btn small ${r.done ? "ghost" : ""}" data-act="rota-done" data-d="${r.day}" data-v="${r.done ? 0 : 1}">${r.done ? "تراجع عن الإنجاز" : "أنجزت"}</button>` : r.done ? `<span class="gold" style="font-size:14px">تم</span>` : ""}</div>`;
-    }).join("")}</div>`;
+  const vis = S.settings.rota_visible, rota = D().rota || [], tn = todayNum(), members = D().members || [];
+  return `<div class="row" style="justify-content:space-between"><h2>جدول توزيع الطبخ</h2><button class="btn" data-act="rota-vis">${vis ? "إخفاء الجدول" : "إظهار الجدول"}</button></div>
+  ${vis ? "" : `<div class="card" style="border-color:var(--gold)"><h3>الجدول مخفي حالياً</h3><p class="muted" style="margin:6px 0 0">اضغطي «إظهار الجدول» لما تبينه يظهر. الأسماء تظهر في قسم «اليوم» و«الخطة» لما يكون الجدول ظاهر.</p></div>`}
+  <div class="grid w3" style="grid-template-columns:repeat(auto-fill,minmax(170px,1fr))">${rota.map(r => `<div class="cell ${r.done ? "done" : r.day === tn ? "now" : ""}"><span class="muted" style="font-size:13px">يوم ${r.day}${r.day === tn ? " (اليوم)" : ""}</span>
+    <select class="field" aria-label="طباخة يوم ${r.day}" data-change="rota-set" data-d="${r.day}">${members.map(m => `<option value="${m.id}" ${m.id === r.member_id ? "selected" : ""}>${esc(m.name)}</option>`).join("")}</select>
+    <button class="btn small ${r.done ? "ghost" : ""}" data-act="rota-done" data-d="${r.day}" data-v="${r.done ? 0 : 1}">${r.done ? "تراجع عن الإنجاز" : "أنجزت"}</button></div>`).join("")}</div>`;
 }
 function vLog() {
   const d = S.day, log = (D().meal_log || []).find(l => l.day === d);
@@ -500,7 +420,7 @@ function vIdeas() {
   const ideas = [...(D().ideas || [])].reverse();
   return `<h2>الأفكار والتطويرات</h2>
   <form class="card row" data-form="idea" style="align-items:flex-end"><div style="flex:1 1 260px"><label class="l" for="ib">فكرة جديدة</label><input class="field" id="ib" name="body" required></div><button class="btn" type="submit">إضافة</button></form>
-  ${ideas.length ? ideas.map(i => `<div class="card row" style="justify-content:space-between;flex-wrap:nowrap"><div><b>${esc(i.body)}</b><div class="muted" style="font-size:13px">${esc(memberName(i.member_id))} · ${esc(new Date(i.created_at).toLocaleDateString("ar"))}</div></div><button class="x" data-act="idea-del" data-id="${esc(i.id)}" aria-label="احذفي الفكرة">✕</button></div>`).join("") : `<div class="card muted">أي فكرة تخطر لك أثناء رمضان اكتبيها هنا.</div>`}`;
+  ${ideas.length ? ideas.map(i => `<div class="card row" style="justify-content:space-between;flex-wrap:nowrap"><div><b>${esc(i.body)}</b><div class="muted" style="font-size:13px">${esc(new Date(i.created_at).toLocaleDateString("ar"))}</div></div><button class="x" data-act="idea-del" data-id="${esc(i.id)}" aria-label="احذفي الفكرة">✕</button></div>`).join("") : `<div class="card muted">أي فكرة تخطر لك أثناء رمضان اكتبيها هنا.</div>`}`;
 }
 
 /* ============================ نوافذ الوصفة والإعدادات ============================ */
@@ -536,13 +456,10 @@ function recipeView(id) {
 }
 function settingsModal() {
   const m = D().members || [];
-  openModal(`<div class="mh"><h3>إعدادات المديرة</h3><button class="x" data-act="close" aria-label="إغلاق">✕</button></div>
-  <form class="form sec" data-form="start" style="border:0;padding:0"><div><label class="l" for="st">تاريخ أول يوم في رمضان</label><input class="field" id="st" type="date" name="start" value="${esc(S.settings.ramadan_start || "")}"></div><button class="btn small" type="submit">حفظ التاريخ</button></form>
-  <form class="form sec" data-form="names"><h3>أسماء أفراد العائلة</h3>${m.map(x => `<div><label class="l" for="m${x.id}">${x.is_admin ? "المديرة" : "فرد"}</label><input class="field" id="m${x.id}" name="m${x.id}" value="${esc(x.name)}" required></div>`).join("")}<button class="btn small" type="submit">حفظ الأسماء</button></form>
-  <form class="form sec" data-form="famcode"><h3>تغيير رمز العائلة</h3><div><label class="l" for="fc">الرمز الجديد (6 خانات أو أكثر)</label><input class="field" id="fc" name="code" type="password" minlength="6" required autocomplete="new-password"></div><button class="btn small" type="submit">تغيير رمز العائلة</button></form>
-  <form class="form sec" data-form="admcode"><h3>تغيير رمز المديرة</h3><div><label class="l" for="ac">الرمز الجديد (6 خانات أو أكثر)</label><input class="field" id="ac" name="code" type="password" minlength="6" required autocomplete="new-password"></div><button class="btn small" type="submit">تغيير رمز المديرة</button></form>
-  <div class="sec"><h3>الأجهزة</h3><p class="muted" style="margin:0">يطلّع كل الأجهزة الثانية ويطلبون الرمز من جديد. ما يمسح أي بيانات.</p><div><button class="btn danger small" data-act="signout-others">تسجيل خروج الأجهزة الثانية</button></div></div>
-  <div class="sec"><h3>نسخة احتياطية</h3><p class="muted" style="margin:0">ملف فيه كل النصوص (بدون الصور). نزليه كل فترة.</p><div><button class="btn ghost small" data-act="backup">تنزيل النسخة</button></div></div>`);
+  openModal(`<div class="mh"><h3>الإعدادات</h3><button class="x" data-act="close" aria-label="إغلاق">✕</button></div>
+  <form class="form" data-form="start"><div><label class="l" for="st">تاريخ أول يوم في رمضان</label><input class="field" id="st" type="date" name="start" value="${esc(S.settings.ramadan_start || "")}"></div><button class="btn small" type="submit">حفظ التاريخ</button></form>
+  <form class="form sec" data-form="names"><h3>أسماء أفراد العائلة</h3>${m.map((x, i) => `<div><label class="l" for="m${x.id}">الاسم ${i + 1}</label><input class="field" id="m${x.id}" name="m${x.id}" value="${esc(x.name)}" required></div>`).join("")}<button class="btn small" type="submit">حفظ الأسماء</button></form>
+  <div class="sec"><h3>نسخة احتياطية</h3><p class="muted" style="margin:0">ملف فيه كل النصوص (بدون الصور). نزليه كل فترة، لأن الموقع بدون دخول.</p><div><button class="btn ghost small" data-act="backup">تنزيل النسخة</button></div></div>`);
 }
 
 /* ============================== الأفعال (click) ============================== */
@@ -551,7 +468,6 @@ const ACT = {
   cat(el) { S.cat = el.dataset.c; render(); refreshPhotos(); },
   "sel-day"(el) { S.day = +el.dataset.d; render(); },
   close() { closeModal(); S.draftOpen = false; },
-  "pick-member"(el) { S.login.member = +el.dataset.id; S.login.msg = ""; render(); const f = $("#lc"); if (f) f.focus(); },
   settings() { settingsModal(); },
   "recipe-new"() { recipeForm(); },
   "recipe-view"(el) { recipeView(el.dataset.id); },
@@ -572,25 +488,18 @@ const ACT = {
     if (!(await ask(`تحذفين ${n} عنصر اشتريتوهم؟ ما ينرجعون.`, "نعم، احذفيهم", true))) return;
     await run(async () => { await api.del("shopping_items", { bought: true }); D().shopping_items = D().shopping_items.filter(i => !i.bought); render(); });
   },
-  async "rota-vis"() { await run(async () => { await api.rpc("set_rota_visible", { p_visible: !S.settings.rota_visible }); S.settings.rota_visible = !S.settings.rota_visible; render(); toast(S.settings.rota_visible ? "الجدول ظاهر للعائلة" : "الجدول مخفي عن العائلة"); }); },
-  async "rota-done"(el) { await run(async () => { const d = +el.dataset.d, v = el.dataset.v === "1"; await api.rpc("set_rota_done", { p_day: d, p_done: v }); D().rota.find(r => r.day === d).done = v; render(); }); },
+  async "rota-vis"() { await run(async () => { const v = !S.settings.rota_visible; await api.update("app_settings", { id: 1 }, { rota_visible: v }); S.settings.rota_visible = v; render(); toast(v ? "الجدول ظاهر" : "الجدول مخفي"); }); },
+  async "rota-done"(el) { await run(async () => { const d = +el.dataset.d, v = el.dataset.v === "1"; await api.update("rota", { day: d }, { done: v }); D().rota.find(r => r.day === d).done = v; render(); }); },
   async "order-del"(el) {
     if (!(await ask("تحذفين هذا الطلب مع صورة الفاتورة؟ ما ينرجع.", "نعم، احذفيه", true))) return;
     await run(async () => { await api.del("restaurant_orders", { id: el.dataset.id }); D().restaurant_orders = D().restaurant_orders.filter(x => x.id !== el.dataset.id); render(); });
   },
   async "idea-del"(el) { if (!(await ask("تحذفين الفكرة؟", "احذفيها", true))) return; await run(async () => { await api.del("ideas", { id: el.dataset.id }); D().ideas = D().ideas.filter(x => x.id !== el.dataset.id); render(); }); },
-  async "signout-others"() {
-    if (!(await ask("يطلع كل الأجهزة الثانية (حتى جوالك لو دخلتي منه غير هذا الجهاز) ويطلبون الرمز من جديد. ما يمسح أي بيانات. تكملين؟", "نعم، كملي", true))) return;
-    await run(async () => { const n = await api.rpc("sign_out_other_devices"); toast("تم تسجيل خروج " + (n || 0) + " جهاز"); });
-  },
   backup() {
     const blob = new Blob([JSON.stringify(D(), null, 2)], { type: "application/json" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "sufratna-backup-" + new Date().toISOString().slice(0, 10) + ".json"; document.body.appendChild(a); a.click(); a.remove();
   },
-  async logout() {
-    if (!(await ask("تسجلين خروج من هذا الجهاز؟ البيانات تبقى محفوظة.", "تسجيل خروج"))) return;
-    await run(async () => { try { await api.rpc("leave_family"); } catch (e) { console.error(e); } await api.signOut(); S.user = null; S.data = {}; await showLogin(); });
-  }
+  retry() { location.reload(); }
 };
 
 /* ============================== الأفعال (change) ============================== */
@@ -612,19 +521,6 @@ const CHG = {
 
 /* ============================== الأفعال (submit) ============================== */
 const FORMS = {
-  async login(f, btn) {
-    const L = S.login; L.code = f.code.value;
-    if (!L.member) { L.msg = "اختاري اسمك أول"; render(); return; }
-    if (!L.code) { L.msg = "اكتبي الرمز"; render(); return; }
-    await run(async () => {
-      const r = await api.rpc("join_family", { p_code: L.code, p_member_id: L.member });
-      if (!r || !r.ok) {
-        const why = { wrong_code: "الرمز غلط، جربي مرة ثانية", locked: "كثرت المحاولات الغلط. انتظري 15 دقيقة", not_configured: "الرموز لسا ما انحطت في قاعدة البيانات", no_member: "هذا الاسم مو موجود", not_signed_in: "انتهت الجلسة، حدّثي الصفحة" }[r && r.reason] || "ما قدرت أدخلك";
-        L.msg = why; L.code = ""; render(); return;
-      }
-      await afterLogin({ member_id: r.member_id, name: r.name, is_admin: r.is_admin });
-    }, btn);
-  },
   async recipe(f, btn) {
     const g = n => f.elements[n];
     const row = { name: g("name").value.trim(), category: g("category").value, source_url: g("source_url").value.trim() || null, prep_minutes: num(g("prep").value), servings: num(g("servings").value), ingredients: g("ingredients").value, steps: g("steps").value, substitutes: g("substitutes").value || null, notes: g("notes").value || null, tried: g("tried").checked, photos: S.draft.photos };
@@ -665,16 +561,14 @@ const FORMS = {
       S.draft = null; render(); refreshPhotos(); toast("انحفظ الطلب");
     }, btn);
   },
-  async idea(f, btn) { await run(async () => { const r = await api.insert("ideas", { body: f.body.value.trim(), member_id: S.user.member_id }); D().ideas.push(r); render(); toast("انضافت الفكرة"); }, btn); },
+  async idea(f, btn) { await run(async () => { const r = await api.insert("ideas", { body: f.body.value.trim() }); D().ideas.push(r); render(); toast("انضافت الفكرة"); }, btn); },
   async start(f, btn) { await run(async () => { const v = f.start.value || null; await api.update("app_settings", { id: 1 }, { ramadan_start: v }); S.settings.ramadan_start = v; toast("انحفظ التاريخ"); render(); }, btn); },
   async names(f, btn) {
     await run(async () => {
-      for (const m of D().members) { const v = f.elements["m" + m.id].value.trim(); if (v && v !== m.name) { await api.update("members", { id: m.id }, { name: v }); m.name = v; if (S.user.member_id === m.id) S.user.name = v; } }
+      for (const m of D().members) { const v = f.elements["m" + m.id].value.trim(); if (v && v !== m.name) { await api.update("members", { id: m.id }, { name: v }); m.name = v; } }
       render(); toast("انحفظت الأسماء");
     }, btn);
-  },
-  async famcode(f, btn) { await run(async () => { await api.rpc("set_family_code", { p_new: f.code.value }); f.reset(); toast("تغيّر رمز العائلة"); }, btn); },
-  async admcode(f, btn) { await run(async () => { await api.rpc("set_admin_code", { p_new: f.code.value }); f.reset(); toast("تغيّر رمز المديرة"); }, btn); }
+  }
 };
 
 /* ================================== ربط الأحداث ================================== */
@@ -684,7 +578,6 @@ document.addEventListener("click", e => {
   const f = ACT[el.dataset.act]; if (f) f(el, e);
 });
 document.addEventListener("change", e => { const el = e.target.closest("[data-change]"); if (el && CHG[el.dataset.change]) CHG[el.dataset.change](el); });
-document.addEventListener("input", e => { if (e.target.dataset && e.target.dataset.input === "login-code") S.login.code = e.target.value; });
 document.addEventListener("submit", e => {
   const f = e.target.closest("form[data-form]"); if (!f) return; e.preventDefault();
   const h = FORMS[f.dataset.form]; if (h) h(f, f.querySelector("button[type=submit]"));
@@ -695,15 +588,11 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") { if ($("#co
 (async function start() {
   render();
   try {
-    const has = await api.init();
-    if (has) {
-      const p = await api.rpc("my_profile").catch(() => null);
-      if (p) { S.ready = true; await afterLogin(p); return; }
-    }
-    await showLogin();
+    await api.init(); await loadAll();
+    S.ready = true; render(); refreshPhotos();
   } catch (e) {
-    console.error(e); S.ready = true; S.members = [];
-    S.netErr = /network/.test(String(e.message)) ? "ما فيه اتصال بالإنترنت، جربي مرة ثانية" : "تعذر الاتصال: " + errMsg(e);
+    console.error(e); S.ready = true;
+    S.netErr = /network/.test(String(e.message)) ? "ما فيه اتصال بالإنترنت، جربي مرة ثانية" : "تعذر تحميل البيانات: " + errMsg(e);
     render();
   }
 })();
