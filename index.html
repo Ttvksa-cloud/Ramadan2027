@@ -1,0 +1,712 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12132b">
+<title>سفرتنا في رمضان</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Reem+Kufi:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#12132b;--card:#1b1d3d;--card2:#23264d;--line:#2c3066;--line2:#3a3f78;--text:#f6efe0;--muted:#a9aacb;--gold:#e0b04f;--ink:#1a1405;--green:#8fe3c0;--greenbg:#1f4a3d;--red:#f0a9c2;--redbg:#4a2a3a;--yel:#e6d27a;--yelbg:#3f3a1c}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Cairo,'Segoe UI',Tahoma,sans-serif;line-height:1.6;min-height:100vh}
+button,input,select,textarea{font-family:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+h1,h2,h3{font-family:'Reem Kufi',Cairo,sans-serif;font-weight:700;margin:0;color:var(--text)}
+h2{font-size:26px}h3{font-size:19px}
+.muted{color:var(--muted)}.gold{color:var(--gold)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+header.top{border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-top:18px;padding-bottom:14px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand h1{font-size:30px;line-height:1.2}
+.brand small{display:block;font-size:14px;color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.nav{display:flex;gap:8px;overflow-x:auto;padding:14px 0 6px;-webkit-overflow-scrolling:touch}
+.pill{flex:none;font-weight:600;font-size:15px;color:#d8d9f0;background:transparent;border:1px solid var(--line2);border-radius:999px;padding:0 16px;min-height:44px;white-space:nowrap}
+.pill:hover{border-color:var(--gold)}
+.pill.on{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+.chip{flex:none;font-weight:600;font-size:14px;background:var(--card2);border:1px solid var(--line2);border-radius:999px;padding:0 14px;min-height:44px;white-space:nowrap}
+.chip.on{background:var(--text);color:var(--ink);border-color:var(--text)}
+.strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+main{padding:12px 0 56px;display:flex;flex-direction:column;gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.grid.w3{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.cell{background:var(--card2);border:1px solid var(--line2);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:4px}
+.cell.done{background:#1d3b36;border-color:#2c6a58}.cell.now{background:#3a3220;border-color:var(--gold)}
+.tag{display:inline-block;font-weight:600;font-size:13px;border-radius:999px;padding:2px 12px;background:var(--line);color:#d8d9f0}
+.tag.home{background:var(--greenbg);color:var(--green)}.tag.out{background:var(--redbg);color:var(--red)}.tag.ready{background:var(--yelbg);color:var(--yel)}
+.btn{font-weight:700;font-size:16px;color:var(--ink);background:var(--gold);border:0;border-radius:14px;min-height:48px;padding:0 22px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line2)}
+.btn.danger{background:var(--redbg);color:var(--red);border:1px solid #6a3a50}
+.btn.small{min-height:44px;padding:0 16px;font-size:15px}
+.field{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line2);background:var(--bg);color:var(--text);padding:8px 14px}
+textarea.field{min-height:96px;resize:vertical}
+.field:focus,.btn:focus-visible,.pill:focus-visible,.chip:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+label.l{display:block;font-weight:600;font-size:14px;color:#d8d9f0;margin-bottom:6px}
+.form{display:flex;flex-direction:column;gap:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:520px){.two{grid-template-columns:1fr}}
+.stat{background:var(--card2);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:4px;flex:1 1 150px}
+.statn{font-family:'Reem Kufi',Cairo,sans-serif;font-weight:700;font-size:28px;color:var(--gold);line-height:1.2}
+.item{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;background:transparent;border:0;border-bottom:1px solid var(--line);font-weight:600;text-align:start;padding:0}
+.item.done .nm{color:var(--muted);text-decoration:line-through}
+.box{flex:none;width:24px;height:24px;border-radius:8px;border:2px solid #6a6fb0;position:relative}
+.box.on{background:var(--gold);border-color:var(--gold)}
+.box.on::after{content:'';position:absolute;top:3px;inset-inline-start:7px;width:6px;height:11px;border:solid var(--ink);border-width:0 3px 3px 0;transform:rotate(40deg)}
+.x{flex:none;background:transparent;border:0;color:var(--muted);min-width:44px;min-height:44px;font-size:20px}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px}
+.thumb{position:relative;width:84px;height:84px;border-radius:12px;overflow:hidden;background:var(--card2);border:1px solid var(--line2)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block;border:0;cursor:zoom-in}
+.thumb .rm{position:absolute;top:2px;inset-inline-start:2px;width:30px;height:30px;border-radius:50%;border:0;background:#000a;color:#fff;font-size:16px}
+.rcard{padding:0;overflow:hidden;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:20px;color:var(--text);width:100%}
+.rcard:hover{border-color:var(--gold)}
+.rcard .pic{height:120px;background:var(--card2);display:flex;align-items:center;justify-content:center;color:var(--muted);overflow:hidden}
+.rcard .pic img{width:100%;height:100%;object-fit:cover}
+.rcard .bd{padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.overlay{position:fixed;inset:0;background:#05061aCC;display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:24px 12px;z-index:50}
+.overlay.c{z-index:80;align-items:center}
+.modal{background:var(--card);border:1px solid var(--line2);border-radius:22px;padding:22px;width:100%;max-width:560px;display:flex;flex-direction:column;gap:16px}
+.modal.wide{max-width:760px}
+.mh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sec{border-top:1px solid var(--line);padding-top:16px;display:flex;flex-direction:column;gap:12px}
+pre.t{white-space:pre-wrap;font-family:inherit;margin:0;color:#e8e4f4}
+#toast{position:fixed;bottom:20px;inset-inline:16px;display:flex;justify-content:center;pointer-events:none;z-index:99}
+#toast div{background:var(--text);color:var(--ink);font-weight:700;border-radius:14px;padding:12px 18px;max-width:520px;box-shadow:0 6px 24px #0008}
+#toast div.bad{background:#ffd6e3;color:#4a0f26}
+.demo{background:var(--yelbg);color:var(--yel);text-align:center;font-size:14px;padding:6px 12px;font-weight:600}
+.login{max-width:420px;margin:0 auto;padding:40px 20px;display:flex;flex-direction:column;gap:22px;min-height:100vh}
+.stars{color:var(--gold);letter-spacing:2px}
+.center{text-align:center}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal-root"></div>
+<div id="confirm-root"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript><p style="padding:24px">الموقع يحتاج جافاسكربت. فعّليه في المتصفح.</p></noscript>
+
+<script>
+/* =====================================================================
+   الإعداد: بعد ما ننشئ مشروع Supabase نحط الرابط والمفتاح العام هنا.
+   لو تركتيهم فاضيين يشتغل الموقع بنسخة تجريبية (بيانات وهمية).
+   ===================================================================== */
+const SUPABASE_URL = "";   // مثال: https://xxxx.supabase.co
+const SUPABASE_KEY = "";   // المفتاح العام فقط: يبدأ بـ sb_publishable_
+/* ===================================================================== */
+
+const DEMO = !SUPABASE_URL || !SUPABASE_KEY || /[?&]demo\b/.test(location.search);
+const SB_CDN = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js";
+const BUCKET = "sufra-photos";
+
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(16) + Math.random().toString(16).slice(2));
+const toEn = s => String(s ?? "").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace("٫", ".");
+const num = s => { const v = parseFloat(toEn(s).replace(",", ".")); return isFinite(v) ? v : null; };
+const safeUrl = u => /^https?:\/\//i.test(String(u || "").trim()) ? String(u).trim() : "";
+
+const CATS = ["رئيسيات", "شوربات", "سلطات", "مكرونات", "مقبلات ومعجنات", "حلويات", "مشروبات", "أطباق جانبية", "وصفات تيك توك"];
+const SLOTS = [
+  ["main", "الطبق الرئيسي", ["رئيسيات"]], ["backup", "طبق احتياطي", ["رئيسيات", "مكرونات"]],
+  ["soup", "الشوربة", ["شوربات"]], ["salad", "السلطة", ["سلطات"]],
+  ["appetizer", "المقبلات", ["مقبلات ومعجنات", "أطباق جانبية"]], ["pastry", "سمبوسة ومعجنات", ["مقبلات ومعجنات"]],
+  ["carb", "مكرونة أو أرز", ["مكرونات", "أطباق جانبية"]], ["dessert", "الحلى", ["حلويات"]], ["drink", "المشروب", ["مشروبات"]]
+];
+const SHOP = ["خضار وفواكه", "لحوم ودجاج", "ألبان وأجبان", "مواد جافة ومعلبات", "حلويات وخبز", "أدوات مطبخ وتغليف"];
+const KINDS = { home: "طبخنا في البيت", out: "طلبنا من برا", ready: "أكل جاهز في البيت" };
+const TABS = [["today", "اليوم"], ["recipes", "دفتر الوصفات"], ["plan", "خطة 30 يوم"], ["alts", "البدائل"], ["shop", "المشتريات"], ["rota", "المناوبات"], ["log", "سجل السفرة"], ["rest", "المطاعم"], ["ideas", "الأفكار"]];
+const ORDER = { members: "sort", app_settings: "id", recipes: "created_at", plan_slots: "day", substitutions: "created_at", shopping_items: "created_at", rota: "day", meal_log: "day", restaurant_orders: "created_at", ideas: "created_at" };
+
+/* ============================ طبقة البيانات ============================ */
+function realApi() {
+  let sb;
+  const must = r => { if (r.error) throw r.error; return r.data; };
+  const loadScript = src => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => no(new Error("network")); document.head.appendChild(s); });
+  return {
+    async init() {
+      await loadScript(SB_CDN);
+      sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
+      const { data } = await sb.auth.getSession();
+      return !!data.session;
+    },
+    async anon() { const { data } = await sb.auth.getSession(); if (!data.session) must(await sb.auth.signInAnonymously()); },
+    async select(t) { return must(await sb.from(t).select("*").order(ORDER[t] || "id")); },
+    async insert(t, row) { return must(await sb.from(t).insert(row).select().single()); },
+    async update(t, match, patch) { const d = must(await sb.from(t).update(patch).match(match).select()); return d[0]; },
+    async upsert(t, row, onConflict) { const d = must(await sb.from(t).upsert(row, { onConflict }).select()); return d[0]; },
+    async del(t, match) { must(await sb.from(t).delete().match(match)); },
+    async rpc(n, a) { return must(await sb.rpc(n, a || {})); },
+    async upload(blob, folder) {
+      const path = folder + "/" + uid() + ".jpg";
+      must(await sb.storage.from(BUCKET).upload(path, blob, { contentType: "image/jpeg", upsert: false }));
+      return path;
+    },
+    async urls(paths) {
+      const out = {};
+      const d = must(await sb.storage.from(BUCKET).createSignedUrls(paths, 3600));
+      d.forEach(x => { if (x.signedUrl) out[x.path] = x.signedUrl; });
+      return out;
+    },
+    async signOut() { await sb.auth.signOut(); }
+  };
+}
+
+function demoApi() {
+  const names = ["المديرة", "أمي", "نورة", "سارة", "فهد", "ريم"];
+  const T = {
+    members: names.map((n, i) => ({ id: i + 1, name: n, is_admin: i === 0, sort: i + 1 })),
+    app_settings: [{ id: 1, rota_visible: true, ramadan_start: null }],
+    recipes: [
+      { id: uid(), name: "كبسة دجاج", category: "رئيسيات", ingredients: "دجاج\nرز بسمتي\nبهارات كبسة\nبصل وطماطم", steps: "نحمّر الدجاج، نضيف البصل والبهارات، نضيف الرز والماء ونتركها على نار هادية.", source_url: "", photos: [], notes: "", substitutes: "", servings: 6, prep_minutes: 60, tried: true, created_at: "2026-12-01T10:00:00Z" },
+      { id: uid(), name: "شوربة شعير", category: "شوربات", ingredients: "شعير\nلحم مفروم\nجزر", steps: "نسلق الشعير مع اللحم والجزر.", source_url: "", photos: [], notes: "", substitutes: "شوفان بدل الشعير", servings: 6, prep_minutes: 40, tried: true, created_at: "2026-12-02T10:00:00Z" },
+      { id: uid(), name: "كنافة بالقشطة", category: "حلويات", ingredients: "عجينة كنافة\nقشطة\nقطر", steps: "", source_url: "https://example.com", photos: [], notes: "", substitutes: "", servings: 8, prep_minutes: 60, tried: false, created_at: "2026-12-03T10:00:00Z" }
+    ],
+    plan_slots: [], substitutions: [{ id: uid(), kind: "ingredient", original: "لحم غنم", replacement: "لحم بقر", notes: "", created_at: "2026-12-01T10:00:00Z" }],
+    shopping_items: [{ id: uid(), category: "خضار وفواكه", name: "خيار وطماطم", bought: false, created_at: "2026-12-01T10:00:00Z" }],
+    rota: Array.from({ length: 30 }, (_, i) => ({ day: i + 1, member_id: (i % 6) + 1, done: false })),
+    meal_log: [], restaurant_orders: [], ideas: []
+  };
+  let user = null, signed = false, famCode = "demo1234", admCode = "admin1234";
+  const blobs = {};
+  const copy = x => JSON.parse(JSON.stringify(x));
+  const pk = { app_settings: ["id"], members: ["id"], plan_slots: ["day", "slot"], rota: ["day"], meal_log: ["day"] };
+  const matchRow = (r, m) => Object.keys(m).every(k => r[k] === m[k]);
+  const need = () => { if (!user) throw new Error("not_member"); };
+  const adm = () => { need(); if (!user.is_admin) throw new Error("admin_only"); };
+  return {
+    async init() { return signed; },
+    async anon() { signed = true; },
+    async select(t) {
+      if (t !== "members" || true) need();
+      if (t === "rota" && !T.app_settings[0].rota_visible && !user.is_admin) return [];
+      return copy(T[t]);
+    },
+    async insert(t, row) {
+      need();
+      if (t === "restaurant_orders" && !String(row.invoice_path || "").trim()) throw new Error("invoice required");
+      const r = Object.assign({ id: uid(), created_at: new Date().toISOString() }, copy(row));
+      T[t].push(r); return copy(r);
+    },
+    async update(t, match, patch) {
+      need(); if (t === "members" || t === "app_settings" || t === "rota") adm();
+      const r = T[t].find(x => matchRow(x, match)); if (!r) return null; Object.assign(r, copy(patch)); return copy(r);
+    },
+    async upsert(t, row) {
+      need(); const keys = pk[t] || ["id"]; const m = {}; keys.forEach(k => m[k] = row[k]);
+      let r = T[t].find(x => matchRow(x, m));
+      if (r) Object.assign(r, copy(row)); else { r = copy(row); T[t].push(r); }
+      return copy(r);
+    },
+    async del(t, match) { need(); T[t] = T[t].filter(x => !matchRow(x, match)); },
+    async rpc(n, a) {
+      a = a || {};
+      if (n === "list_members") return copy(T.members.map(m => ({ id: m.id, name: m.name, is_admin: m.is_admin })));
+      if (n === "join_family") {
+        const m = T.members.find(x => x.id === a.p_member_id);
+        if (!m) return { ok: false, reason: "no_member" };
+        if (a.p_code !== (m.is_admin ? admCode : famCode)) return { ok: false, reason: "wrong_code" };
+        user = { member_id: m.id, name: m.name, is_admin: m.is_admin };
+        return { ok: true, member_id: m.id, name: m.name, is_admin: m.is_admin };
+      }
+      if (n === "my_profile") return user ? copy(user) : null;
+      if (n === "leave_family") { user = null; return null; }
+      if (n === "set_family_code") { adm(); if ((a.p_new || "").length < 6) throw new Error("code_too_short"); famCode = a.p_new; return null; }
+      if (n === "set_admin_code") { adm(); if ((a.p_new || "").length < 6) throw new Error("code_too_short"); admCode = a.p_new; return null; }
+      if (n === "sign_out_other_devices") { adm(); return 0; }
+      if (n === "set_rota_visible") { adm(); T.app_settings[0].rota_visible = !!a.p_visible; return null; }
+      if (n === "set_rota_done") {
+        need(); const r = T.rota.find(x => x.day === a.p_day);
+        if (!(user.is_admin || (r && r.member_id === user.member_id))) throw new Error("not_your_day");
+        r.done = !!a.p_done; return null;
+      }
+      throw new Error("unknown rpc " + n);
+    },
+    async upload(blob, folder) { need(); const p = folder + "/" + uid() + ".jpg"; blobs[p] = URL.createObjectURL(blob); return p; },
+    async urls(paths) { const o = {}; paths.forEach(p => { if (blobs[p]) o[p] = blobs[p]; }); return o; },
+    async signOut() { signed = false; user = null; }
+  };
+}
+const api = DEMO ? demoApi() : realApi();
+
+/* ================================ الحالة ================================ */
+const S = { ready: false, user: null, tab: "today", cat: "الكل", day: 1, data: {}, settings: { rota_visible: true, ramadan_start: null }, urls: {}, members: [], login: { code: "", member: null, msg: "" }, draft: null, netErr: "" };
+const D = () => S.data;
+const memberName = id => (D().members || []).find(m => m.id === id)?.name || "—";
+const recipeById = id => (D().recipes || []).find(r => r.id === id);
+
+function errMsg(e) {
+  const m = String((e && (e.message || e.error_description || e.code)) || e);
+  if (/admin_only/.test(m)) return "هذي الصلاحية للمديرة فقط";
+  if (/not_your_day/.test(m)) return "هذا مو يومك. المديرة تقدر تغيّره";
+  if (/code_too_short/.test(m)) return "الرمز لازم يكون 6 خانات أو أكثر";
+  if (/row-level security|permission denied|not_member/.test(m)) return "ما عندك صلاحية، ادخلي بالرمز من جديد";
+  if (/JWT|expired|not authenticated/i.test(m)) return "انتهت الجلسة، ادخلي من جديد";
+  if (/duplicate key|already exists|unique/i.test(m)) return "الاسم مكرر، جربي اسم ثاني";
+  if (/invoice/i.test(m)) return "لازم ترفعين صورة الفاتورة";
+  if (/network|fetch|Failed to/i.test(m)) return "ما فيه اتصال بالإنترنت";
+  return "صار خطأ: " + m.slice(0, 120);
+}
+let toastT;
+function toast(msg, bad) {
+  const t = $("#toast"); t.innerHTML = `<div class="${bad ? "bad" : ""}">${esc(msg)}</div>`;
+  clearTimeout(toastT); toastT = setTimeout(() => (t.innerHTML = ""), bad ? 5000 : 2200);
+}
+async function run(fn, btn) {
+  if (btn) btn.disabled = true;
+  try { return await fn(); }
+  catch (e) {
+    console.error(e);
+    if (/JWT|expired|not_member|row-level security|permission denied/i.test(String(e && e.message))) {
+      if (S.user) { S.user = null; closeModal(); await showLogin(); toast("انتهت الجلسة، ادخلي من جديد", true); return; }
+    }
+    toast(errMsg(e), true);
+  } finally { if (btn) btn.disabled = false; }
+}
+
+/* ============================== واجهة عامة ============================== */
+function openModal(html, wide) { $("#modal-root").innerHTML = `<div class="overlay"><div class="modal ${wide ? "wide" : ""}" role="dialog" aria-modal="true">${html}</div></div>`; const f = $("#modal-root .field"); if (f && matchMedia("(hover:hover)").matches) f.focus(); }
+function closeModal() { $("#modal-root").innerHTML = ""; S.draft = null; }
+function ask(text, ok = "تأكيد", danger = false) {
+  return new Promise(res => {
+    const root = $("#confirm-root");
+    root.innerHTML = `<div class="overlay c"><div class="modal" role="alertdialog" aria-modal="true"><p style="margin:0;font-size:17px;font-weight:600">${esc(text)}</p><div class="row"><button class="btn ${danger ? "danger" : ""}" id="c-ok">${esc(ok)}</button><button class="btn ghost" id="c-no">إلغاء</button></div></div></div>`;
+    const done = v => { root.innerHTML = ""; res(v); };
+    $("#c-ok").onclick = () => done(true); $("#c-no").onclick = () => done(false);
+    $("#c-no").focus();
+  });
+}
+function stars(n) { n = n || 0; return "★".repeat(n) + "☆".repeat(5 - n); }
+function photoThumbs(paths, removable) {
+  return (paths || []).map(p => { const u = S.urls[p]; return `<div class="thumb">${u ? `<img src="${esc(u)}" alt="صورة" data-act="photo" data-p="${esc(p)}">` : ""}${removable ? `<button type="button" class="rm" data-act="photo-rm" data-p="${esc(p)}" aria-label="شيل الصورة">✕</button>` : ""}</div>`; }).join("");
+}
+async function ensureUrls(paths) {
+  const need = [...new Set((paths || []).filter(p => p && !S.urls[p]))];
+  if (!need.length) return false;
+  try { const got = await api.urls(need); Object.assign(S.urls, got); return Object.keys(got).length > 0; } catch (e) { console.error(e); return false; }
+}
+function allVisiblePhotos() {
+  const d = D(); const out = [];
+  (d.recipes || []).forEach(r => out.push(...(r.photos || [])));
+  (d.meal_log || []).forEach(r => out.push(...(r.photos || [])));
+  (d.restaurant_orders || []).forEach(r => out.push(r.invoice_path));
+  return out;
+}
+async function refreshPhotos() { if (await ensureUrls(allVisiblePhotos())) { if (!S.draftOpen) render(); else renderThumbs(); } }
+
+async function shrink(file) {
+  let bmp;
+  try { bmp = await createImageBitmap(file, { imageOrientation: "from-image" }); }
+  catch (e) { bmp = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = URL.createObjectURL(file); }); }
+  const w0 = bmp.width || bmp.naturalWidth, h0 = bmp.height || bmp.naturalHeight, k = Math.min(1, 1280 / Math.max(w0, h0));
+  const c = document.createElement("canvas"); c.width = Math.round(w0 * k); c.height = Math.round(h0 * k);
+  const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(bmp, 0, 0, c.width, c.height);
+  return new Promise((ok, no) => c.toBlob(b => (b ? ok(b) : no(new Error("image"))), "image/jpeg", 0.82));
+}
+function renderThumbs() { const t = $("#thumbs"); if (t && S.draft) t.innerHTML = photoThumbs(S.draft.photos, true); }
+async function addPhotos(files, folder) {
+  S.draft = S.draft || { photos: [] };
+  const max = S.draft.max || 10; const st = $("#up-state");
+  for (const f of files) {
+    if (S.draft.photos.length >= max) { if (max === 1) S.draft.photos = []; else { toast("وصلتي الحد الأعلى للصور", true); break; } }
+    if (st) st.textContent = "جاري رفع الصورة...";
+    try { const b = await shrink(f); const p = await api.upload(b, folder); S.draft.photos.push(p); await ensureUrls([p]); renderThumbs(); }
+    catch (e) { console.error(e); toast("ما انرفعت الصورة: " + errMsg(e), true); }
+  }
+  if (st) st.textContent = "";
+}
+function photoField(folder, label, max) {
+  return `<div><label class="l">${esc(label)}</label><div id="thumbs" class="thumbs">${photoThumbs((S.draft || {}).photos, true)}</div><div class="row" style="margin-top:8px"><label class="btn ghost small" style="display:inline-flex;align-items:center;cursor:pointer">إضافة صورة<input type="file" accept="image/*" ${max === 1 ? "" : "multiple"} data-change="photos" data-folder="${folder}" style="position:absolute;opacity:0;width:1px;height:1px"></label><span id="up-state" class="muted"></span></div></div>`;
+}
+
+/* ================================ الدخول ================================ */
+function loginView() {
+  const L = S.login;
+  return `<div class="login">
+  <div class="center"><svg width="68" height="68" viewBox="0 0 44 44" role="img" aria-label="هلال"><path d="M28 5 A18 18 0 1 0 39 30 A14 14 0 1 1 28 5 Z" fill="#e0b04f"/></svg>
+  <h1 style="font-size:34px;margin-top:8px">سفرتنا في رمضان</h1><div class="muted">للعائلة فقط</div></div>
+  ${DEMO ? `<div class="demo" style="border-radius:12px">نسخة تجريبية. رمز العائلة: demo1234 ورمز المديرة: admin1234</div>` : ""}
+  ${S.netErr ? `<div class="card" style="border-color:#6a3a50;color:var(--red)">${esc(S.netErr)}</div>` : ""}
+  <form class="form" data-form="login" autocomplete="off">
+    <div><label class="l" for="lc">رمز العائلة</label><input class="field" id="lc" name="code" type="password" autocomplete="off" value="${esc(L.code)}" data-input="login-code" style="text-align:center;letter-spacing:3px"></div>
+    <div><span class="l">من أنتِ؟</span><div class="row" role="group" aria-label="اختاري اسمك">${S.members.map(m => `<button type="button" class="chip ${L.member === m.id ? "on" : ""}" aria-pressed="${L.member === m.id}" data-act="pick-member" data-id="${m.id}">${esc(m.name)}${m.is_admin ? " (المديرة)" : ""}</button>`).join("")}</div></div>
+    ${L.member && (S.members.find(m => m.id === L.member) || {}).is_admin ? `<div class="muted" style="font-size:14px">المديرة تدخل برمز المديرة (مو رمز العائلة).</div>` : ""}
+    ${L.msg ? `<div role="alert" style="color:var(--red);font-weight:600">${esc(L.msg)}</div>` : ""}
+    <button class="btn" type="submit" style="width:100%;min-height:52px">دخول</button>
+    <div class="muted center" style="font-size:13px">تدخلين مرة وحدة من كل جهاز، وبعدها يتذكرك الموقع.</div>
+  </form></div>`;
+}
+async function showLogin() {
+  S.login = { code: "", member: null, msg: "" }; S.netErr = "";
+  try { await api.anon(); S.members = await api.rpc("list_members"); }
+  catch (e) { console.error(e); S.members = []; S.netErr = /network/.test(String(e.message)) ? "ما فيه اتصال بالإنترنت، جربي مرة ثانية" : "تعذر تجهيز شاشة الدخول: " + errMsg(e); }
+  S.user = null; S.ready = true; render();
+}
+async function afterLogin(profile) {
+  S.user = profile;
+  await loadAll(); S.tab = "today"; render(); refreshPhotos();
+}
+async function loadAll() {
+  const names = Object.keys(ORDER);
+  const res = await Promise.all(names.map(n => api.select(n)));
+  names.forEach((n, i) => (S.data[n] = res[i]));
+  S.settings = S.data.app_settings[0] || { rota_visible: true, ramadan_start: null };
+}
+
+/* ================================ العرض ================================ */
+function render() {
+  const app = $("#app");
+  if (!S.ready) { app.innerHTML = `<div class="login center muted" style="justify-content:center">جاري التحميل...</div>`; return; }
+  if (!S.user) { app.innerHTML = loginView(); return; }
+  const views = { today: vToday, recipes: vRecipes, plan: vPlan, alts: vAlts, shop: vShop, rota: vRota, log: vLog, rest: vRest, ideas: vIdeas };
+  app.innerHTML = `${DEMO ? `<div class="demo">نسخة تجريبية، بيانات وهمية وما تنحفظ</div>` : ""}
+  <header class="top"><div class="wrap">
+    <div class="brand"><svg width="44" height="44" viewBox="0 0 44 44" role="img" aria-label="هلال"><path d="M28 5 A18 18 0 1 0 39 30 A14 14 0 1 1 28 5 Z" fill="#e0b04f"/></svg><div><h1>سفرتنا في رمضان</h1><small>أهلاً ${esc(S.user.name)}</small></div></div>
+    <div class="row">${S.user.is_admin ? `<button class="btn ghost small" data-act="settings">إعدادات المديرة</button>` : ""}<button class="btn ghost small" data-act="logout">تسجيل الخروج</button></div>
+  </div></header>
+  <div class="wrap"><nav class="nav" aria-label="الأقسام">${TABS.map(t => `<button class="pill ${S.tab === t[0] ? "on" : ""}" data-act="tab" data-t="${t[0]}" ${S.tab === t[0] ? 'aria-current="page"' : ""}>${t[1]}</button>`).join("")}</nav>
+  <main>${views[S.tab]()}</main></div>`;
+}
+function todayNum() {
+  const st = S.settings.ramadan_start; if (!st) return null;
+  const n = Math.floor((new Date(new Date().toDateString()) - new Date(st + "T00:00:00")) / 86400000) + 1;
+  return n >= 1 && n <= 30 ? n : null;
+}
+function planText(day, key) {
+  const s = (D().plan_slots || []).find(x => x.day === day && x.slot === key); if (!s) return "";
+  return s.recipe_id ? (recipeById(s.recipe_id)?.name || "") : (s.text_value || "");
+}
+function dayChips(act, sel) {
+  return `<div class="strip" role="group" aria-label="اختاري اليوم">${Array.from({ length: 30 }, (_, i) => i + 1).map(n => `<button class="chip ${sel === n ? "on" : ""}" style="min-width:48px" data-act="${act}" data-d="${n}" aria-pressed="${sel === n}">${n}</button>`).join("")}</div>`;
+}
+
+function vToday() {
+  const tn = todayNum(), day = tn || S.day, d = D();
+  const logs = d.meal_log || [];
+  const cooked = logs.filter(l => l.kind === "home").length, out = logs.filter(l => l.kind === "out").length;
+  const left = (d.shopping_items || []).filter(i => !i.bought).length;
+  const rota = (d.rota || []).find(r => r.day === day);
+  const rotaOk = S.user.is_admin || S.settings.rota_visible;
+  return `<div class="row" style="justify-content:space-between"><h2>${tn ? `سفرة اليوم ${tn}` : `سفرة اليوم ${day}`}</h2>${tn ? "" : `<span class="muted">${S.user.is_admin ? "حددي تاريخ بداية رمضان من إعدادات المديرة عشان يعرف اليوم لحاله" : "المديرة ما حددت تاريخ بداية رمضان بعد"}</span>`}</div>
+  ${tn ? "" : dayChips("sel-day", day)}
+  <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:stretch">
+    <section class="card" style="flex:2 1 520px"><div class="grid w3">${SLOTS.map(s => `<div class="cell"><span class="muted" style="font-size:13px">${s[1]}</span><b>${esc(planText(day, s[0])) || '<span class="muted">—</span>'}</b></div>`).join("")}</div>${planText(day, "notes") ? `<p class="muted" style="margin-bottom:0">ملاحظات: ${esc(planText(day, "notes"))}</p>` : ""}</section>
+    <div style="flex:1 1 280px;display:flex;flex-direction:column;gap:16px">
+      <section class="card"><span class="muted">الطباخة اليوم</span><div class="statn" style="font-size:36px">${rotaOk && rota ? esc(memberName(rota.member_id)) : "—"}</div>${rotaOk ? "" : `<span class="muted">الجدول مخفي حالياً</span>`}</section>
+      <section class="card row"><div class="stat"><span class="statn">${cooked}</span><span class="muted">أيام طبخنا</span></div><div class="stat"><span class="statn">${out}</span><span class="muted">أيام طلبنا</span></div><div class="stat"><span class="statn">${left}</span><span class="muted">نواقص باقية</span></div></section>
+    </div></div>`;
+}
+
+function vRecipes() {
+  const list = (D().recipes || []).filter(r => S.cat === "الكل" || r.category === S.cat);
+  return `<div class="row" style="justify-content:space-between"><h2>دفتر الوصفات</h2><button class="btn" data-act="recipe-new">إضافة وصفة</button></div>
+  <div class="strip">${["الكل", ...CATS].map(c => `<button class="chip ${S.cat === c ? "on" : ""}" data-act="cat" data-c="${esc(c)}" aria-pressed="${S.cat === c}">${esc(c)}</button>`).join("")}</div>
+  ${list.length ? `<div class="grid">${list.map(r => `<button class="rcard" data-act="recipe-view" data-id="${esc(r.id)}"><div class="pic">${r.photos && r.photos[0] && S.urls[r.photos[0]] ? `<img src="${esc(S.urls[r.photos[0]])}" alt="">` : "بدون صورة"}</div><div class="bd"><h3>${esc(r.name)}</h3><span class="muted" style="font-size:14px">${esc(r.category)}${r.prep_minutes ? " · " + r.prep_minutes + " دقيقة" : ""}${r.servings ? " · " + r.servings + " أشخاص" : ""}</span><span class="tag ${r.tried ? "home" : ""}" style="align-self:flex-start">${r.tried ? "جربناها" : "لسا ما جربناها"}</span></div></button>`).join("")}</div>` : `<div class="card muted">ما فيه وصفات هنا. اضغطي «إضافة وصفة».</div>`}`;
+}
+function vPlan() {
+  const d = S.day, recs = D().recipes || [];
+  return `<h2>خطة رمضان، 30 يوم</h2>${dayChips("sel-day", d)}
+  <section class="card form"><div class="row" style="justify-content:space-between"><h3>اليوم ${d}</h3><span class="muted">الطباخة: ${S.user.is_admin || S.settings.rota_visible ? esc(memberName(((D().rota || []).find(r => r.day === d) || {}).member_id)) : "—"}</span></div>
+  <div class="grid">${SLOTS.map(s => {
+    const cur = (D().plan_slots || []).find(x => x.day === d && x.slot === s[0]) || {};
+    const near = recs.filter(r => s[2].includes(r.category)), far = recs.filter(r => !s[2].includes(r.category));
+    const opt = r => `<option value="${esc(r.id)}" ${cur.recipe_id === r.id ? "selected" : ""}>${esc(r.name)}</option>`;
+    return `<div class="cell"><label class="l" for="s-${s[0]}">${s[1]}</label>
+      <select class="field" id="s-${s[0]}" data-change="plan-recipe" data-slot="${s[0]}"><option value="">— من الدفتر —</option>${near.length ? `<optgroup label="المناسبة">${near.map(opt).join("")}</optgroup>` : ""}${far.length ? `<optgroup label="باقي الدفتر">${far.map(opt).join("")}</optgroup>` : ""}</select>
+      <input class="field" type="text" placeholder="أو اكتبي اسم الأكلة" value="${esc(cur.recipe_id ? "" : cur.text_value || "")}" data-change="plan-text" data-slot="${s[0]}" aria-label="${s[1]} كتابة حرة"></div>`;
+  }).join("")}</div>
+  <div><label class="l" for="s-notes">ملاحظات اليوم</label><textarea class="field" id="s-notes" data-change="plan-text" data-slot="notes">${esc(planText(d, "notes"))}</textarea></div>
+  <span class="muted" style="font-size:14px">كل تغيير ينحفظ لحاله.</span></section>`;
+}
+function vAlts() {
+  const list = k => (D().substitutions || []).filter(x => x.kind === k).map(x => `<div class="row" style="border-bottom:1px solid var(--line);padding:8px 0;justify-content:space-between"><div class="row"><span class="tag out">${esc(x.original)}</span><span class="muted">بدالها</span><span class="tag home">${esc(x.replacement)}</span>${x.notes ? `<span class="muted">${esc(x.notes)}</span>` : ""}</div><button class="x" data-act="alt-del" data-id="${esc(x.id)}" aria-label="احذفي البديل">✕</button></div>`).join("") || `<span class="muted">ما فيه شي بعد</span>`;
+  return `<h2>البدائل</h2><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">
+  <section class="card"><h3>بدائل المكونات</h3>${list("ingredient")}</section><section class="card"><h3>بدائل الوجبات</h3>${list("meal")}</section></div>
+  <form class="card form" data-form="alt"><h3>إضافة بديل</h3><div class="two"><div><label class="l" for="ak">النوع</label><select class="field" id="ak" name="kind"><option value="ingredient">مكوّن</option><option value="meal">وجبة</option></select></div><div><label class="l" for="ao">إذا ما توفر</label><input class="field" id="ao" name="original" required></div></div><div class="two"><div><label class="l" for="ar">نستخدم بدالها</label><input class="field" id="ar" name="replacement" required></div><div><label class="l" for="an">ملاحظة (اختياري)</label><input class="field" id="an" name="notes"></div></div><button class="btn" type="submit">إضافة</button></form>`;
+}
+function vShop() {
+  const items = D().shopping_items || [], done = items.filter(i => i.bought).length;
+  return `<div class="row" style="justify-content:space-between"><h2>المشتريات والنواقص</h2><span class="muted">اشترينا ${done} من ${items.length}</span></div>
+  <form class="card row" data-form="shop" style="align-items:flex-end"><div style="flex:1 1 200px"><label class="l" for="sn">عنصر جديد</label><input class="field" id="sn" name="name" required></div><div style="flex:1 1 180px"><label class="l" for="sc">التصنيف</label><select class="field" id="sc" name="category">${SHOP.map(c => `<option>${c}</option>`).join("")}</select></div><button class="btn" type="submit">إضافة</button></form>
+  <div class="grid">${SHOP.map(c => { const its = items.filter(i => i.category === c); return `<section class="card"><h3 class="gold" style="margin-bottom:6px">${c}</h3>${its.map(i => `<div class="row" style="flex-wrap:nowrap;gap:0"><button class="item ${i.bought ? "done" : ""}" aria-pressed="${i.bought}" data-act="shop-toggle" data-id="${esc(i.id)}"><span class="box ${i.bought ? "on" : ""}"></span><span class="nm">${esc(i.name)}</span></button><button class="x" data-act="shop-del" data-id="${esc(i.id)}" aria-label="احذفي ${esc(i.name)}">✕</button></div>`).join("") || `<span class="muted">فاضي</span>`}</section>`; }).join("")}</div>
+  ${done ? `<div><button class="btn danger small" data-act="shop-clear">حذف كل اللي اشتريناه (${done})</button></div>` : ""}`;
+}
+function vRota() {
+  const vis = S.settings.rota_visible, adm = S.user.is_admin, rota = D().rota || [], tn = todayNum();
+  const head = `<div class="row" style="justify-content:space-between"><h2>جدول توزيع الطبخ</h2>${adm ? `<button class="btn" data-act="rota-vis">${vis ? "إخفاء الجدول عن العائلة" : "إظهار الجدول للعائلة"}</button>` : ""}</div>`;
+  if (!vis && !adm) return head + `<div class="card"><h3>الجدول مخفي حالياً</h3><p class="muted" style="margin:6px 0 0">المديرة بتظهره لما يكون جاهز.</p></div>`;
+  const members = D().members || [];
+  return head + (!vis ? `<div class="card" style="border-color:var(--gold)">الجدول مخفي عن العائلة. أنتِ بس تشوفينه.</div>` : "") +
+    `<div class="grid w3" style="grid-template-columns:repeat(auto-fill,minmax(170px,1fr))">${rota.map(r => {
+      const mine = r.member_id === S.user.member_id;
+      return `<div class="cell ${r.done ? "done" : r.day === tn ? "now" : ""}"><span class="muted" style="font-size:13px">يوم ${r.day}${r.day === tn ? " (اليوم)" : ""}</span>
+      ${adm ? `<select class="field" aria-label="طباخة يوم ${r.day}" data-change="rota-set" data-d="${r.day}">${members.map(m => `<option value="${m.id}" ${m.id === r.member_id ? "selected" : ""}>${esc(m.name)}</option>`).join("")}</select>` : `<b style="font-size:18px">${esc(memberName(r.member_id))}</b>`}
+      ${adm || mine ? `<button class="btn small ${r.done ? "ghost" : ""}" data-act="rota-done" data-d="${r.day}" data-v="${r.done ? 0 : 1}">${r.done ? "تراجع عن الإنجاز" : "أنجزت"}</button>` : r.done ? `<span class="gold" style="font-size:14px">تم</span>` : ""}</div>`;
+    }).join("")}</div>`;
+}
+function vLog() {
+  const d = S.day, log = (D().meal_log || []).find(l => l.day === d);
+  const plannedAuto = SLOTS.map(s => planText(d, s[0])).filter(Boolean).join("، ");
+  const v = log || { kind: "home", planned: plannedAuto, actual: "", cook_member_id: ((D().rota || []).find(r => r.day === d) || {}).member_id || null, notes: "", photos: [] };
+  return `<h2>سجل السفرة الفعلي</h2>${dayChips("sel-day", d)}
+  ${(D().meal_log || []).length ? `<div class="muted" style="font-size:14px">الأيام المسجلة: ${(D().meal_log || []).map(l => l.day).join("، ")}</div>` : ""}
+  <form class="card form" data-form="log" data-d="${d}"><div class="row" style="justify-content:space-between"><h3>اليوم ${d}</h3>${log ? `<span class="tag ${log.kind}">${KINDS[log.kind]}</span>` : `<span class="muted">ما انسجل بعد</span>`}</div>
+  <div><label class="l">المخطط له (من الخطة)</label><div class="cell">${esc(v.planned || plannedAuto) || '<span class="muted">ما فيه خطة لهذا اليوم</span>'}</div></div>
+  <div class="two"><div><label class="l" for="lk">نوع الأكل</label><select class="field" id="lk" name="kind">${Object.entries(KINDS).map(([k, t]) => `<option value="${k}" ${v.kind === k ? "selected" : ""}>${t}</option>`).join("")}</select></div>
+  <div><label class="l" for="lw">الطباخة</label><select class="field" id="lw" name="cook"><option value="">—</option>${(D().members || []).map(m => `<option value="${m.id}" ${m.id === v.cook_member_id ? "selected" : ""}>${esc(m.name)}</option>`).join("")}</select></div></div>
+  <div><label class="l" for="la">وش أكلتوا فعلاً؟</label><textarea class="field" id="la" name="actual" required>${esc(v.actual)}</textarea></div>
+  <div><label class="l" for="ln">ملاحظات</label><input class="field" id="ln" name="notes" value="${esc(v.notes)}"></div>
+  ${photoField("log", "صور السفرة", 10)}
+  <button class="btn" type="submit">${log ? "حفظ التعديل" : "حفظ السجل"}</button></form>`;
+}
+function vRest() {
+  const os = D().restaurant_orders || [], total = os.reduce((a, o) => a + Number(o.amount || 0), 0), by = {};
+  os.forEach(o => { const b = by[o.restaurant] || (by[o.restaurant] = { n: 0, sum: 0, rn: 0, amt: 0 }); b.n++; b.amt += Number(o.amount || 0); if (o.rating) { b.sum += o.rating; b.rn++; } });
+  const money = n => Number(n).toFixed(2).replace(/\.00$/, "");
+  const weeks = [[1, 7], [8, 14], [15, 21], [22, 30]].map(([a, z]) => ({ label: "الأيام " + a + " إلى " + z, sum: os.filter(o => o.day >= a && o.day <= z).reduce((s, o) => s + Number(o.amount || 0), 0) }));
+  const maxWeek = Math.max(1, ...weeks.map(w => w.sum));
+  const biggest = os.reduce((m, o) => (!m || Number(o.amount) > Number(m.amount) ? o : m), null);
+  const perRest = Object.keys(by).sort((a, b) => by[b].amt - by[a].amt);
+  const monthCard = `<section class="card form" aria-label="مصروف الشهر"><h3>كم دفعنا للمطاعم هذا الشهر؟</h3>
+    <div class="row" style="align-items:flex-end;gap:16px"><div class="statn" style="font-size:44px">${money(total)} <span style="font-size:18px">ر.س</span></div><span class="muted">من ${os.length} ${os.length === 1 ? "طلب" : "طلبات"}${os.length ? " · متوسط الطلب " + money(total / os.length) + " ر.س" : ""}</span></div>
+    ${os.length ? `<div><span class="l">حسب الأسابيع</span>${weeks.map(w => `<div class="row" style="flex-wrap:nowrap;gap:10px;margin-bottom:6px"><span style="flex:0 0 112px;font-size:14px" class="muted">${w.label}</span><div style="flex:1;background:var(--card2);border-radius:8px;height:18px;overflow:hidden"><div style="height:100%;width:${Math.round((w.sum / maxWeek) * 100)}%;background:var(--gold);border-radius:8px"></div></div><b style="flex:0 0 72px;text-align:end">${money(w.sum)}</b></div>`).join("")}</div>
+    <div><span class="l">حسب المطعم</span>${perRest.map(n => `<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0"><span>${esc(n)} <span class="muted" style="font-size:13px">(${by[n].n})</span></span><b>${money(by[n].amt)} ر.س</b></div>`).join("")}</div>
+    <div class="muted" style="font-size:14px">أغلى طلب: ${esc(biggest.restaurant)}، ${money(biggest.amount)} ر.س (اليوم ${biggest.day})</div>` : `<span class="muted">لما تسجلون أول طلب بتظهر هنا الإحصائية.</span>`}</section>`;
+  const names = Object.keys(by), most = names.sort((a, b) => by[b].n - by[a].n)[0];
+  const rated = names.filter(n => by[n].rn).sort((a, b) => by[b].sum / by[b].rn - by[a].sum / by[a].rn)[0];
+  const logs = D().meal_log || [];
+  return `<h2>طلبات المطاعم</h2>
+  <div class="row"><div class="stat"><span class="statn">${total.toFixed(0)}</span><span class="muted">إجمالي المصروفات (ر.س)</span></div><div class="stat"><span class="statn">${os.length}</span><span class="muted">مرات الطلب</span></div><div class="stat"><span class="statn" style="font-size:20px">${esc(most || "—")}</span><span class="muted">أكثر مطعم طلبنا منه</span></div><div class="stat"><span class="statn" style="font-size:20px">${esc(rated || "—")}</span><span class="muted">أعلى تقييماً</span></div><div class="stat"><span class="statn">${logs.filter(l => l.kind === "home").length} / ${logs.filter(l => l.kind === "out").length}</span><span class="muted">أيام طبخنا / أيام طلبنا</span></div></div>
+  ${monthCard}
+  <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+  <div style="flex:2 1 460px;display:flex;flex-direction:column;gap:12px">${os.length ? [...os].reverse().map(o => `<article class="card"><div class="row" style="justify-content:space-between;flex-wrap:nowrap;align-items:flex-start"><div><h3>${esc(o.restaurant)}</h3><span class="muted" style="font-size:14px">اليوم ${o.day}${o.items ? " · " + esc(o.items) : ""}</span>${o.notes ? `<div class="muted" style="font-size:14px">${esc(o.notes)}</div>` : ""}</div><div style="text-align:end"><div class="statn">${Number(o.amount).toFixed(2).replace(/\.00$/, "")} <span style="font-size:14px">ر.س</span></div>${o.rating ? `<span class="stars" role="img" aria-label="${o.rating} من 5">${stars(o.rating)}</span>` : ""}</div></div>
+  <div class="row" style="margin-top:10px">${o.invoice_path && S.urls[o.invoice_path] ? `<div class="thumb"><img src="${esc(S.urls[o.invoice_path])}" alt="الفاتورة" data-act="photo" data-p="${esc(o.invoice_path)}"></div>` : ""}<span class="tag home">الفاتورة مرفقة</span><button class="btn danger small" data-act="order-del" data-id="${esc(o.id)}">حذف الطلب</button></div></article>`).join("") : `<div class="card muted">ما سجلتوا أي طلب من برا لحد الحين.</div>`}</div>
+  <form class="card form" data-form="order" style="flex:1 1 300px"><h3>تسجيل طلب جديد</h3>
+  <div class="two"><div><label class="l" for="od">اليوم</label><select class="field" id="od" name="day">${Array.from({ length: 30 }, (_, i) => `<option value="${i + 1}" ${(todayNum() || S.day) === i + 1 ? "selected" : ""}>${i + 1}</option>`).join("")}</select></div><div><label class="l" for="oa">المبلغ (ر.س)</label><input class="field" id="oa" name="amount" inputmode="decimal" required></div></div>
+  <div><label class="l" for="orr">اسم المطعم</label><input class="field" id="orr" name="restaurant" required></div>
+  <div><label class="l" for="oi">الطلبات</label><input class="field" id="oi" name="items"></div>
+  <div><label class="l" for="ort">التقييم</label><select class="field" id="ort" name="rating"><option value="">بدون</option>${[5, 4, 3, 2, 1].map(n => `<option value="${n}">${stars(n)}</option>`).join("")}</select></div>
+  <div><label class="l" for="on">ملاحظات</label><input class="field" id="on" name="notes"></div>
+  ${photoField("invoices", "صورة الفاتورة (مطلوبة)", 1)}
+  <button class="btn" type="submit">حفظ الطلب</button></form></div>`;
+}
+function vIdeas() {
+  const ideas = [...(D().ideas || [])].reverse();
+  return `<h2>الأفكار والتطويرات</h2>
+  <form class="card row" data-form="idea" style="align-items:flex-end"><div style="flex:1 1 260px"><label class="l" for="ib">فكرة جديدة</label><input class="field" id="ib" name="body" required></div><button class="btn" type="submit">إضافة</button></form>
+  ${ideas.length ? ideas.map(i => `<div class="card row" style="justify-content:space-between;flex-wrap:nowrap"><div><b>${esc(i.body)}</b><div class="muted" style="font-size:13px">${esc(memberName(i.member_id))} · ${esc(new Date(i.created_at).toLocaleDateString("ar"))}</div></div><button class="x" data-act="idea-del" data-id="${esc(i.id)}" aria-label="احذفي الفكرة">✕</button></div>`).join("") : `<div class="card muted">أي فكرة تخطر لك أثناء رمضان اكتبيها هنا.</div>`}`;
+}
+
+/* ============================ نوافذ الوصفة والإعدادات ============================ */
+function recipeForm(r) {
+  r = r || { category: S.cat !== "الكل" ? S.cat : CATS[0], photos: [], tried: false };
+  S.draft = { photos: [...(r.photos || [])], id: r.id || null }; S.draftOpen = true;
+  openModal(`<div class="mh"><h3>${r.id ? "تعديل الوصفة" : "وصفة جديدة"}</h3><button class="x" data-act="close" aria-label="إغلاق">✕</button></div>
+  <form class="form" data-form="recipe">
+  <div><label class="l" for="rn">اسم الوصفة</label><input class="field" id="rn" name="name" required value="${esc(r.name)}"></div>
+  <div class="two"><div><label class="l" for="rc">القسم</label><select class="field" id="rc" name="category">${CATS.map(c => `<option ${c === r.category ? "selected" : ""}>${c}</option>`).join("")}</select></div><div><label class="l" for="rs">رابط المصدر (تيك توك مثلاً)</label><input class="field" id="rs" name="source_url" inputmode="url" value="${esc(r.source_url)}"></div></div>
+  <div class="two"><div><label class="l" for="rp">وقت التحضير (دقيقة)</label><input class="field" id="rp" name="prep" inputmode="numeric" value="${esc(r.prep_minutes ?? "")}"></div><div><label class="l" for="rg">عدد الأشخاص</label><input class="field" id="rg" name="servings" inputmode="numeric" value="${esc(r.servings ?? "")}"></div></div>
+  <div><label class="l" for="ri">المكونات (كل مكوّن بسطر)</label><textarea class="field" id="ri" name="ingredients">${esc(r.ingredients)}</textarea></div>
+  <div><label class="l" for="rt">طريقة التحضير</label><textarea class="field" id="rt" name="steps">${esc(r.steps)}</textarea></div>
+  <div><label class="l" for="rb">البدائل</label><textarea class="field" id="rb" name="substitutes" style="min-height:64px">${esc(r.substitutes)}</textarea></div>
+  <div><label class="l" for="rm">ملاحظات</label><textarea class="field" id="rm" name="notes" style="min-height:64px">${esc(r.notes)}</textarea></div>
+  <label class="row" style="gap:10px;min-height:44px"><input type="checkbox" name="tried" ${r.tried ? "checked" : ""} style="width:22px;height:22px"> جربناها</label>
+  ${photoField("recipes", "الصور", 10)}
+  <div class="row"><button class="btn" type="submit">حفظ</button><button type="button" class="btn ghost" data-act="close">إلغاء</button></div></form>`, true);
+}
+function recipeView(id) {
+  const r = recipeById(id); if (!r) return;
+  S.draft = null; S.draftOpen = false;
+  const src = safeUrl(r.source_url);
+  openModal(`<div class="mh"><h3>${esc(r.name)}</h3><button class="x" data-act="close" aria-label="إغلاق">✕</button></div>
+  <div class="row"><span class="tag">${esc(r.category)}</span>${r.prep_minutes ? `<span class="tag">${r.prep_minutes} دقيقة</span>` : ""}${r.servings ? `<span class="tag">${r.servings} أشخاص</span>` : ""}<span class="tag ${r.tried ? "home" : ""}">${r.tried ? "جربناها" : "لسا ما جربناها"}</span></div>
+  ${(r.photos || []).length ? `<div class="thumbs">${photoThumbs(r.photos, false)}</div>` : ""}
+  ${r.ingredients ? `<div class="sec"><h3>المكونات</h3><pre class="t">${esc(r.ingredients)}</pre></div>` : ""}
+  ${r.steps ? `<div class="sec"><h3>طريقة التحضير</h3><pre class="t">${esc(r.steps)}</pre></div>` : ""}
+  ${r.substitutes ? `<div class="sec"><h3>البدائل</h3><pre class="t">${esc(r.substitutes)}</pre></div>` : ""}
+  ${r.notes ? `<div class="sec"><h3>ملاحظات</h3><pre class="t">${esc(r.notes)}</pre></div>` : ""}
+  ${src ? `<div class="sec"><a class="btn ghost small" style="display:inline-flex;align-items:center;text-decoration:none" href="${esc(src)}" target="_blank" rel="noopener noreferrer">فتح رابط المصدر</a></div>` : ""}
+  <div class="row sec"><button class="btn" data-act="recipe-edit" data-id="${esc(r.id)}">تعديل</button><button class="btn danger" data-act="recipe-del" data-id="${esc(r.id)}">حذف الوصفة</button></div>`, true);
+}
+function settingsModal() {
+  const m = D().members || [];
+  openModal(`<div class="mh"><h3>إعدادات المديرة</h3><button class="x" data-act="close" aria-label="إغلاق">✕</button></div>
+  <form class="form sec" data-form="start" style="border:0;padding:0"><div><label class="l" for="st">تاريخ أول يوم في رمضان</label><input class="field" id="st" type="date" name="start" value="${esc(S.settings.ramadan_start || "")}"></div><button class="btn small" type="submit">حفظ التاريخ</button></form>
+  <form class="form sec" data-form="names"><h3>أسماء أفراد العائلة</h3>${m.map(x => `<div><label class="l" for="m${x.id}">${x.is_admin ? "المديرة" : "فرد"}</label><input class="field" id="m${x.id}" name="m${x.id}" value="${esc(x.name)}" required></div>`).join("")}<button class="btn small" type="submit">حفظ الأسماء</button></form>
+  <form class="form sec" data-form="famcode"><h3>تغيير رمز العائلة</h3><div><label class="l" for="fc">الرمز الجديد (6 خانات أو أكثر)</label><input class="field" id="fc" name="code" type="password" minlength="6" required autocomplete="new-password"></div><button class="btn small" type="submit">تغيير رمز العائلة</button></form>
+  <form class="form sec" data-form="admcode"><h3>تغيير رمز المديرة</h3><div><label class="l" for="ac">الرمز الجديد (6 خانات أو أكثر)</label><input class="field" id="ac" name="code" type="password" minlength="6" required autocomplete="new-password"></div><button class="btn small" type="submit">تغيير رمز المديرة</button></form>
+  <div class="sec"><h3>الأجهزة</h3><p class="muted" style="margin:0">يطلّع كل الأجهزة الثانية ويطلبون الرمز من جديد. ما يمسح أي بيانات.</p><div><button class="btn danger small" data-act="signout-others">تسجيل خروج الأجهزة الثانية</button></div></div>
+  <div class="sec"><h3>نسخة احتياطية</h3><p class="muted" style="margin:0">ملف فيه كل النصوص (بدون الصور). نزليه كل فترة.</p><div><button class="btn ghost small" data-act="backup">تنزيل النسخة</button></div></div>`);
+}
+
+/* ============================== الأفعال (click) ============================== */
+const ACT = {
+  async tab(el) { S.tab = el.dataset.t; S.draftOpen = false; render(); refreshPhotos(); },
+  cat(el) { S.cat = el.dataset.c; render(); refreshPhotos(); },
+  "sel-day"(el) { S.day = +el.dataset.d; render(); },
+  close() { closeModal(); S.draftOpen = false; },
+  "pick-member"(el) { S.login.member = +el.dataset.id; S.login.msg = ""; render(); const f = $("#lc"); if (f) f.focus(); },
+  settings() { settingsModal(); },
+  "recipe-new"() { recipeForm(); },
+  "recipe-view"(el) { recipeView(el.dataset.id); },
+  "recipe-edit"(el) { recipeForm(recipeById(el.dataset.id)); },
+  async "recipe-del"(el) {
+    const r = recipeById(el.dataset.id); if (!r) return;
+    if (!(await ask(`تحذفين وصفة «${r.name}» نهائياً؟ ما ينرجع.`, "نعم، احذفيها", true))) return;
+    await run(async () => { await api.del("recipes", { id: r.id }); D().recipes = D().recipes.filter(x => x.id !== r.id); closeModal(); render(); toast("انحذفت الوصفة"); });
+  },
+  photo(el) { const u = S.urls[el.dataset.p]; if (u) { $("#confirm-root").innerHTML = `<div class="overlay c" data-act="close-lb"><img src="${esc(u)}" alt="صورة مكبّرة" style="max-width:100%;max-height:92vh;border-radius:14px"></div>`; } },
+  "close-lb"() { $("#confirm-root").innerHTML = ""; },
+  "photo-rm"(el) { if (S.draft) { S.draft.photos = S.draft.photos.filter(p => p !== el.dataset.p); renderThumbs(); } },
+  async "alt-del"(el) { await run(async () => { await api.del("substitutions", { id: el.dataset.id }); D().substitutions = D().substitutions.filter(x => x.id !== el.dataset.id); render(); }); },
+  async "shop-toggle"(el) { const it = D().shopping_items.find(x => x.id === el.dataset.id); if (!it) return; await run(async () => { await api.update("shopping_items", { id: it.id }, { bought: !it.bought }); it.bought = !it.bought; render(); }); },
+  async "shop-del"(el) { await run(async () => { await api.del("shopping_items", { id: el.dataset.id }); D().shopping_items = D().shopping_items.filter(x => x.id !== el.dataset.id); render(); }); },
+  async "shop-clear"() {
+    const n = D().shopping_items.filter(i => i.bought).length;
+    if (!(await ask(`تحذفين ${n} عنصر اشتريتوهم؟ ما ينرجعون.`, "نعم، احذفيهم", true))) return;
+    await run(async () => { await api.del("shopping_items", { bought: true }); D().shopping_items = D().shopping_items.filter(i => !i.bought); render(); });
+  },
+  async "rota-vis"() { await run(async () => { await api.rpc("set_rota_visible", { p_visible: !S.settings.rota_visible }); S.settings.rota_visible = !S.settings.rota_visible; render(); toast(S.settings.rota_visible ? "الجدول ظاهر للعائلة" : "الجدول مخفي عن العائلة"); }); },
+  async "rota-done"(el) { await run(async () => { const d = +el.dataset.d, v = el.dataset.v === "1"; await api.rpc("set_rota_done", { p_day: d, p_done: v }); D().rota.find(r => r.day === d).done = v; render(); }); },
+  async "order-del"(el) {
+    if (!(await ask("تحذفين هذا الطلب مع صورة الفاتورة؟ ما ينرجع.", "نعم، احذفيه", true))) return;
+    await run(async () => { await api.del("restaurant_orders", { id: el.dataset.id }); D().restaurant_orders = D().restaurant_orders.filter(x => x.id !== el.dataset.id); render(); });
+  },
+  async "idea-del"(el) { if (!(await ask("تحذفين الفكرة؟", "احذفيها", true))) return; await run(async () => { await api.del("ideas", { id: el.dataset.id }); D().ideas = D().ideas.filter(x => x.id !== el.dataset.id); render(); }); },
+  async "signout-others"() {
+    if (!(await ask("يطلع كل الأجهزة الثانية (حتى جوالك لو دخلتي منه غير هذا الجهاز) ويطلبون الرمز من جديد. ما يمسح أي بيانات. تكملين؟", "نعم، كملي", true))) return;
+    await run(async () => { const n = await api.rpc("sign_out_other_devices"); toast("تم تسجيل خروج " + (n || 0) + " جهاز"); });
+  },
+  backup() {
+    const blob = new Blob([JSON.stringify(D(), null, 2)], { type: "application/json" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "sufratna-backup-" + new Date().toISOString().slice(0, 10) + ".json"; document.body.appendChild(a); a.click(); a.remove();
+  },
+  async logout() {
+    if (!(await ask("تسجلين خروج من هذا الجهاز؟ البيانات تبقى محفوظة.", "تسجيل خروج"))) return;
+    await run(async () => { try { await api.rpc("leave_family"); } catch (e) { console.error(e); } await api.signOut(); S.user = null; S.data = {}; await showLogin(); });
+  }
+};
+
+/* ============================== الأفعال (change) ============================== */
+async function saveSlot(day, slot, patch) {
+  const cur = (D().plan_slots || []).find(x => x.day === day && x.slot === slot);
+  const row = { day, slot, recipe_id: null, text_value: null, ...(cur ? { recipe_id: cur.recipe_id, text_value: cur.text_value } : {}), ...patch };
+  if (!row.recipe_id && !(row.text_value || "").trim()) {
+    await api.del("plan_slots", { day, slot }); D().plan_slots = D().plan_slots.filter(x => !(x.day === day && x.slot === slot)); return;
+  }
+  const saved = await api.upsert("plan_slots", row, "day,slot");
+  D().plan_slots = D().plan_slots.filter(x => !(x.day === day && x.slot === slot)).concat([saved || row]);
+}
+const CHG = {
+  photos(el) { const files = [...el.files]; el.value = ""; addPhotos(files, el.dataset.folder); },
+  async "plan-recipe"(el) { await run(async () => { await saveSlot(S.day, el.dataset.slot, { recipe_id: el.value || null, text_value: null }); toast("انحفظ"); const inp = el.parentElement.querySelector("input[data-change=plan-text]"); if (inp && el.value) inp.value = ""; }); },
+  async "plan-text"(el) { await run(async () => { const v = el.value.trim(); const slot = el.dataset.slot; await saveSlot(S.day, slot, { recipe_id: null, text_value: v || null }); if (slot !== "notes") { const sel = el.parentElement.querySelector("select"); if (sel && v) sel.value = ""; } toast("انحفظ"); }); },
+  async "rota-set"(el) { await run(async () => { const d = +el.dataset.d; await api.update("rota", { day: d }, { member_id: +el.value }); D().rota.find(r => r.day === d).member_id = +el.value; toast("تغير المسؤول"); }); }
+};
+
+/* ============================== الأفعال (submit) ============================== */
+const FORMS = {
+  async login(f, btn) {
+    const L = S.login; L.code = f.code.value;
+    if (!L.member) { L.msg = "اختاري اسمك أول"; render(); return; }
+    if (!L.code) { L.msg = "اكتبي الرمز"; render(); return; }
+    await run(async () => {
+      const r = await api.rpc("join_family", { p_code: L.code, p_member_id: L.member });
+      if (!r || !r.ok) {
+        const why = { wrong_code: "الرمز غلط، جربي مرة ثانية", locked: "كثرت المحاولات الغلط. انتظري 15 دقيقة", not_configured: "الرموز لسا ما انحطت في قاعدة البيانات", no_member: "هذا الاسم مو موجود", not_signed_in: "انتهت الجلسة، حدّثي الصفحة" }[r && r.reason] || "ما قدرت أدخلك";
+        L.msg = why; L.code = ""; render(); return;
+      }
+      await afterLogin({ member_id: r.member_id, name: r.name, is_admin: r.is_admin });
+    }, btn);
+  },
+  async recipe(f, btn) {
+    const g = n => f.elements[n];
+    const row = { name: g("name").value.trim(), category: g("category").value, source_url: g("source_url").value.trim() || null, prep_minutes: num(g("prep").value), servings: num(g("servings").value), ingredients: g("ingredients").value, steps: g("steps").value, substitutes: g("substitutes").value || null, notes: g("notes").value || null, tried: g("tried").checked, photos: S.draft.photos };
+    if (row.source_url && !safeUrl(row.source_url)) { toast("الرابط لازم يبدأ بـ http أو https", true); return; }
+    if (row.prep_minutes != null) row.prep_minutes = Math.max(0, Math.round(row.prep_minutes));
+    if (row.servings != null) row.servings = Math.max(1, Math.round(row.servings));
+    await run(async () => {
+      const id = S.draft.id;
+      if (id) { const s = await api.update("recipes", { id }, row); const i = D().recipes.findIndex(x => x.id === id); D().recipes[i] = s || { ...D().recipes[i], ...row }; }
+      else D().recipes.push(await api.insert("recipes", row));
+      closeModal(); S.draftOpen = false; render(); refreshPhotos(); toast("انحفظت الوصفة");
+    }, btn);
+  },
+  async alt(f, btn) { await run(async () => { const r = await api.insert("substitutions", { kind: f.kind.value, original: f.original.value.trim(), replacement: f.replacement.value.trim(), notes: f.notes.value.trim() || null }); D().substitutions.push(r); render(); toast("انضاف البديل"); }, btn); },
+  async shop(f, btn) { await run(async () => { const r = await api.insert("shopping_items", { category: f.category.value, name: f.name.value.trim(), bought: false }); D().shopping_items.push(r); render(); }, btn); },
+  async log(f, btn) {
+    const day = +f.dataset.d;
+    const planned = SLOTS.map(s => planText(day, s[0])).filter(Boolean).join("، ");
+    await run(async () => {
+      const row = { day, kind: f.kind.value, planned: planned || null, actual: f.actual.value.trim(), cook_member_id: f.cook.value ? +f.cook.value : null, notes: f.notes.value.trim() || null, photos: S.draft ? S.draft.photos : [], updated_at: new Date().toISOString() };
+      const s = await api.upsert("meal_log", row, "day");
+      D().meal_log = D().meal_log.filter(x => x.day !== day).concat([s || row]).sort((a, b) => a.day - b.day);
+      S.draft = null; S.draftOpen = false; render(); refreshPhotos(); toast("انحفظ السجل");
+    }, btn);
+  },
+  async order(f, btn) {
+    const amount = num(f.amount.value);
+    if (amount == null || amount < 0) { toast("اكتبي المبلغ بالأرقام", true); return; }
+    if (!S.draft || !S.draft.photos.length) { toast("لازم ترفعين صورة الفاتورة أول", true); return; }
+    await run(async () => {
+      const day = +f.day.value;
+      const r = await api.insert("restaurant_orders", { day, restaurant: f.restaurant.value.trim(), items: f.items.value.trim(), amount, invoice_path: S.draft.photos[0], rating: f.rating.value ? +f.rating.value : null, notes: f.notes.value.trim() || null });
+      D().restaurant_orders.push(r);
+      if (!(D().meal_log || []).some(l => l.day === day)) {
+        const row = { day, kind: "out", planned: null, actual: "طلب من " + r.restaurant + (r.items ? ": " + r.items : ""), cook_member_id: null, notes: null, photos: [] };
+        const s = await api.upsert("meal_log", row, "day"); D().meal_log.push(s || row); D().meal_log.sort((a, b) => a.day - b.day);
+      }
+      S.draft = null; render(); refreshPhotos(); toast("انحفظ الطلب");
+    }, btn);
+  },
+  async idea(f, btn) { await run(async () => { const r = await api.insert("ideas", { body: f.body.value.trim(), member_id: S.user.member_id }); D().ideas.push(r); render(); toast("انضافت الفكرة"); }, btn); },
+  async start(f, btn) { await run(async () => { const v = f.start.value || null; await api.update("app_settings", { id: 1 }, { ramadan_start: v }); S.settings.ramadan_start = v; toast("انحفظ التاريخ"); render(); }, btn); },
+  async names(f, btn) {
+    await run(async () => {
+      for (const m of D().members) { const v = f.elements["m" + m.id].value.trim(); if (v && v !== m.name) { await api.update("members", { id: m.id }, { name: v }); m.name = v; if (S.user.member_id === m.id) S.user.name = v; } }
+      render(); toast("انحفظت الأسماء");
+    }, btn);
+  },
+  async famcode(f, btn) { await run(async () => { await api.rpc("set_family_code", { p_new: f.code.value }); f.reset(); toast("تغيّر رمز العائلة"); }, btn); },
+  async admcode(f, btn) { await run(async () => { await api.rpc("set_admin_code", { p_new: f.code.value }); f.reset(); toast("تغيّر رمز المديرة"); }, btn); }
+};
+
+/* ================================== ربط الأحداث ================================== */
+document.addEventListener("click", e => {
+  if (e.target.classList && e.target.classList.contains("overlay") && !e.target.classList.contains("c")) { closeModal(); S.draftOpen = false; return; }
+  const el = e.target.closest("[data-act]"); if (!el) return;
+  const f = ACT[el.dataset.act]; if (f) f(el, e);
+});
+document.addEventListener("change", e => { const el = e.target.closest("[data-change]"); if (el && CHG[el.dataset.change]) CHG[el.dataset.change](el); });
+document.addEventListener("input", e => { if (e.target.dataset && e.target.dataset.input === "login-code") S.login.code = e.target.value; });
+document.addEventListener("submit", e => {
+  const f = e.target.closest("form[data-form]"); if (!f) return; e.preventDefault();
+  const h = FORMS[f.dataset.form]; if (h) h(f, f.querySelector("button[type=submit]"));
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") { if ($("#confirm-root").innerHTML) { $("#confirm-root").innerHTML = ""; } else if ($("#modal-root").innerHTML) { closeModal(); S.draftOpen = false; } } });
+
+/* ================================== تشغيل ================================== */
+(async function start() {
+  render();
+  try {
+    const has = await api.init();
+    if (has) {
+      const p = await api.rpc("my_profile").catch(() => null);
+      if (p) { S.ready = true; await afterLogin(p); return; }
+    }
+    await showLogin();
+  } catch (e) {
+    console.error(e); S.ready = true; S.members = [];
+    S.netErr = /network/.test(String(e.message)) ? "ما فيه اتصال بالإنترنت، جربي مرة ثانية" : "تعذر الاتصال: " + errMsg(e);
+    render();
+  }
+})();
+</script>
+</body>
+</html>
