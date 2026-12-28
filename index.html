@@ -83,6 +83,11 @@ pre.t{white-space:pre-wrap;font-family:inherit;margin:0;color:#e8e4f4}
 .login{max-width:420px;margin:0 auto;padding:40px 20px;display:flex;flex-direction:column;gap:22px;min-height:100vh}
 .stars{color:var(--gold);letter-spacing:2px}
 .center{text-align:center}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:middle;margin-inline-end:6px;border:2px solid rgba(255,255,255,.35)}
+.sw{display:flex;gap:8px;flex-wrap:wrap}
+.sw label{cursor:pointer}.sw input{position:absolute;opacity:0;width:1px;height:1px}
+.sw span{display:block;width:44px;height:44px;border-radius:50%;border:3px solid transparent;box-shadow:inset 0 0 0 2px rgba(0,0,0,.35)}
+.sw input:checked+span{border-color:#fff}.sw input:focus-visible+span{outline:3px solid var(--gold);outline-offset:2px}
 .hero{background:linear-gradient(160deg,#252850,#1b1d3d);border-color:var(--line2)}
 .clock{font-family:'Reem Kufi',Cairo,sans-serif;font-weight:700;font-size:38px;line-height:1.15;color:var(--text)}
 .cd{font-family:'Reem Kufi',Cairo,sans-serif;font-weight:700;font-size:46px;line-height:1.2;color:var(--gold);letter-spacing:2px;direction:ltr;display:inline-block}
@@ -131,6 +136,7 @@ const SLOTS = [
   ["carb", "مكرونة أو أرز", ["مكرونات", "أطباق جانبية"]], ["dessert", "الحلى", ["حلويات"]], ["drink", "المشروب", ["مشروبات"]]
 ];
 const SHOP = ["خضار وفواكه", "لحوم ودجاج", "ألبان وأجبان", "مواد جافة ومعلبات", "حلويات وخبز", "أدوات مطبخ وتغليف"];
+const COLORS = { purple: ["بنفسجي", "#a78bfa"], blue: ["أزرق", "#60a5fa"], green: ["أخضر", "#4ade80"], pink: ["وردي", "#f472b6"], red: ["أحمر", "#f87171"], orange: ["برتقالي", "#fb923c"], teal: ["فيروزي", "#22d3ee"] };
 const KINDS = { home: "طبخنا في البيت", out: "طلبنا من برا", ready: "أكل جاهز في البيت" };
 const TABS = [["today", "اليوم"], ["recipes", "دفتر الوصفات"], ["plan", "خطة 30 يوم"], ["alts", "البدائل"], ["shop", "المشتريات"], ["rota", "المناوبات"], ["rest", "المطاعم"], ["stats", "إحصائيات"], ["ideas", "الأفكار"]];
 const ORDER = { members: "sort", app_settings: "id", recipes: "created_at", plan_slots: "day", substitutions: "created_at", shopping_items: "created_at", rota: "day", meal_log: "day", restaurant_orders: "created_at", ideas: "created_at" };
@@ -166,9 +172,9 @@ function realApi() {
 }
 
 function demoApi() {
-  const names = ["أمي", "أبي", "نورة", "سارة", "فهد", "ريم"];
+  const names = ["أمي", "أبي", "نورة", "سارة", "فهد", "ريم", "جدتي"];
   const T = {
-    members: names.map((n, i) => ({ id: i + 1, name: n, sort: i + 1 })),
+    members: names.map((n, i) => ({ id: i + 1, name: n, sort: i + 1, color: Object.keys(COLORS)[i] })),
     app_settings: [{ id: 1, rota_visible: true, ramadan_start: null }],
     recipes: [
       { id: uid(), name: "كبسة دجاج", category: "رئيسيات", ingredients: "دجاج\nرز بسمتي\nبهارات كبسة\nبصل وطماطم", steps: "نحمّر الدجاج، نضيف البصل والبهارات، نضيف الرز والماء ونتركها على نار هادية.", source_url: "", photos: [], notes: "", substitutes: "", servings: 6, prep_minutes: 60, tried: true, created_at: "2026-12-01T10:00:00Z" },
@@ -209,6 +215,8 @@ const api = DEMO ? demoApi() : realApi();
 /* ================================ الحالة ================================ */
 const S = { ready: false, tab: "today", cat: "الكل", day: 1, data: {}, settings: { rota_visible: true, ramadan_start: null }, urls: {}, draft: null, draftOpen: false, netErr: "" };
 const D = () => S.data;
+const colorOf = id => { const m = (D().members || []).find(x => x.id === id); return m && COLORS[m.color] ? COLORS[m.color][1] : null; };
+const dotOf = id => { const c = colorOf(id); return c ? `<i class="dot" style="background:${c}"></i>` : ""; };
 const memberName = id => (D().members || []).find(m => m.id === id)?.name || "—";
 const recipeById = id => (D().recipes || []).find(r => r.id === id);
 
@@ -406,7 +414,7 @@ function vToday() {
   <div class="row" style="justify-content:space-between"><h2>${isToday ? "اليوم " + d : "يوم " + d} <span class="muted" style="font-size:16px">من 30</span></h2></div>
   ${tn ? "" : `<div class="muted" style="font-size:14px">${S.settings.ramadan_start ? "اليوم خارج أيام رمضان (البداية " + esc(S.settings.ramadan_start) + ")، فاختاري يوم تتفرجين عليه" : "حددي تاريخ بداية رمضان من «الإعدادات» عشان يعرف اليوم لحاله"}</div>`}
   <details class="card" style="padding:6px 16px"><summary style="min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600">${tn ? (isToday ? "تبين يوم ثاني؟" : "أنتِ تشوفين يوم " + d) : "اختاري اليوم"}</summary><div style="padding:6px 0 10px;display:flex;flex-direction:column;gap:10px">${dayChips("sel-day", d)}${tn && !isToday ? `<div><button class="btn small" data-act="today-reset">رجوع لليوم</button></div>` : ""}</div></details>
-  <section class="card"><span class="muted">المناوب ${isToday ? "اليوم" : "هذا اليوم"}</span><div class="statn" style="font-size:34px">${rotaOk && rota ? esc(memberName(rota.member_id)) : "—"}</div>${rotaOk ? (rota && rota.done ? `<span class="tag home">أنجز مهمته</span>` : "") : `<span class="muted">الجدول مخفي حالياً</span>`}</section>
+  <section class="card"><span class="muted">المناوب ${isToday ? "اليوم" : "هذا اليوم"}</span><div class="statn" style="font-size:34px;${rotaOk && rota && colorOf(rota.member_id) ? "color:" + colorOf(rota.member_id) : ""}">${rotaOk && rota ? dotOf(rota.member_id) + esc(memberName(rota.member_id)) : "—"}</div>${rotaOk ? (rota && rota.done ? `<span class="tag home">أنجز مهمته</span>` : "") : `<span class="muted">الجدول مخفي حالياً</span>`}</section>
   <section class="card form"><h3>وجبة ${isToday ? "اليوم" : "هذا اليوم"}</h3>
     ${log ? `<div><span class="tag ${log.kind}">${KINDS[log.kind]}</span></div><div style="font-weight:700;font-size:20px">${esc(log.actual)}</div>${planned.length ? `<div class="muted" style="font-size:14px">المخطط: ${planned.map(x => esc(x[1])).join("، ")}</div>` : ""}`
       : planned.length ? `<div class="muted" style="font-size:14px">المخطط (لسا ما انسجل شي)</div><div class="grid w3">${planned.map(x => `<div class="cell"><span class="muted" style="font-size:13px">${esc(x[0])}</span><b>${esc(x[1])}</b></div>`).join("")}</div>` : `<span class="muted">ما فيه خطة لهذا اليوم ولا سجل بعد.</span>`}
@@ -456,7 +464,7 @@ function vRota() {
   const vis = S.settings.rota_visible, rota = D().rota || [], tn = todayNum(), members = D().members || [];
   return `<div class="row" style="justify-content:space-between"><h2>جدول توزيع الطبخ</h2><button class="btn" data-act="rota-vis">${vis ? "إخفاء الجدول" : "إظهار الجدول"}</button></div>
   ${vis ? "" : `<div class="card" style="border-color:var(--gold)"><h3>الجدول مخفي حالياً</h3><p class="muted" style="margin:6px 0 0">اضغطي «إظهار الجدول» لما تبينه يظهر. الأسماء تظهر في قسم «اليوم» و«الخطة» لما يكون الجدول ظاهر.</p></div>`}
-  <div class="grid w3" style="grid-template-columns:repeat(auto-fill,minmax(170px,1fr))">${rota.map(r => `<div class="cell ${r.done ? "done" : r.day === tn ? "now" : ""}"><span class="muted" style="font-size:13px">يوم ${r.day}${r.day === tn ? " (اليوم)" : ""}</span>
+  <div class="grid w3" style="grid-template-columns:repeat(auto-fill,minmax(170px,1fr))">${rota.map(r => `<div class="cell ${r.done ? "done" : r.day === tn ? "now" : ""}" ${colorOf(r.member_id) ? `style="border-inline-start:6px solid ${colorOf(r.member_id)}"` : ""}><span class="muted" style="font-size:13px">${dotOf(r.member_id)}يوم ${r.day}${r.day === tn ? " (اليوم)" : ""}</span>
     <select class="field" aria-label="طباخة يوم ${r.day}" data-change="rota-set" data-d="${r.day}">${members.map(m => `<option value="${m.id}" ${m.id === r.member_id ? "selected" : ""}>${esc(m.name)}</option>`).join("")}</select>
     <button class="btn small ${r.done ? "ghost" : ""}" data-act="rota-done" data-d="${r.day}" data-v="${r.done ? 0 : 1}">${r.done ? "تراجع عن الإنجاز" : "أنجزت"}</button></div>`).join("")}</div>`;
 }
@@ -558,7 +566,7 @@ function settingsModal() {
   const m = D().members || [];
   openModal(`<div class="mh"><h3>الإعدادات</h3><button class="x" data-act="close" aria-label="إغلاق">✕</button></div>
   <form class="form" data-form="start"><div><label class="l" for="st">تاريخ أول يوم في رمضان</label><input class="field" id="st" type="date" name="start" value="${esc(S.settings.ramadan_start || "")}"></div><button class="btn small" type="submit">حفظ التاريخ</button></form>
-  <form class="form sec" data-form="names"><h3>أسماء أفراد العائلة</h3>${m.map((x, i) => `<div><label class="l" for="m${x.id}">الاسم ${i + 1}</label><input class="field" id="m${x.id}" name="m${x.id}" value="${esc(x.name)}" required></div>`).join("")}<button class="btn small" type="submit">حفظ الأسماء</button></form>
+  <form class="form sec" data-form="names"><h3>أسماء أفراد العائلة</h3>${m.map((x, i) => `<div><label class="l" for="m${x.id}">الاسم ${i + 1}</label><input class="field" id="m${x.id}" name="m${x.id}" value="${esc(x.name)}" required><div class="sw" role="radiogroup" aria-label="اللون المفضل ${esc(x.name)}" style="margin-top:8px">${Object.entries(COLORS).map(([k, c]) => `<label title="${c[0]}"><input type="radio" name="c${x.id}" value="${k}" ${x.color === k ? "checked" : ""} aria-label="${c[0]}"><span style="background:${c[1]}"></span></label>`).join("")}</div></div>`).join("")}<button class="btn small" type="submit">حفظ الأسماء والألوان</button></form>
   <div class="sec"><h3>نسخة احتياطية</h3><p class="muted" style="margin:0">ملف فيه كل النصوص (بدون الصور). نزليه كل فترة، لأن الموقع بدون دخول.</p><div><button class="btn ghost small" data-act="backup">تنزيل النسخة</button></div></div>`);
 }
 
@@ -617,7 +625,7 @@ const CHG = {
   photos(el) { const files = [...el.files]; el.value = ""; S.draft = S.draft || { photos: [] }; S.draft.max = +el.dataset.max || 10; addPhotos(files, el.dataset.folder); },
   async "plan-recipe"(el) { await run(async () => { await saveSlot(S.day, el.dataset.slot, { recipe_id: el.value || null, text_value: null }); toast("انحفظ"); const inp = el.parentElement.querySelector("input[data-change=plan-text]"); if (inp && el.value) inp.value = ""; }); },
   async "plan-text"(el) { await run(async () => { const v = el.value.trim(); const slot = el.dataset.slot; await saveSlot(S.day, slot, { recipe_id: null, text_value: v || null }); if (slot !== "notes") { const sel = el.parentElement.querySelector("select"); if (sel && v) sel.value = ""; } toast("انحفظ"); }); },
-  async "rota-set"(el) { await run(async () => { const d = +el.dataset.d; await api.update("rota", { day: d }, { member_id: +el.value }); D().rota.find(r => r.day === d).member_id = +el.value; toast("تغير المسؤول"); }); }
+  async "rota-set"(el) { await run(async () => { const d = +el.dataset.d; await api.update("rota", { day: d }, { member_id: +el.value }); D().rota.find(r => r.day === d).member_id = +el.value; render(); toast("تغير المسؤول"); }); }
 };
 
 /* ============================== الأفعال (submit) ============================== */
@@ -666,8 +674,12 @@ const FORMS = {
   async start(f, btn) { await run(async () => { const v = f.start.value || null; await api.update("app_settings", { id: 1 }, { ramadan_start: v }); S.settings.ramadan_start = v; S.day = todayNum() || S.day; toast("انحفظ التاريخ"); render(); }, btn); },
   async names(f, btn) {
     await run(async () => {
-      for (const m of D().members) { const v = f.elements["m" + m.id].value.trim(); if (v && v !== m.name) { await api.update("members", { id: m.id }, { name: v }); m.name = v; } }
-      render(); toast("انحفظت الأسماء");
+      for (const m of D().members) {
+        const v = f.elements["m" + m.id].value.trim(), ch = f.querySelector('input[name="c' + m.id + '"]:checked'), c = ch && COLORS[ch.value] ? ch.value : m.color;
+        const patch = {}; if (v && v !== m.name) patch.name = v; if (c && c !== m.color) patch.color = c;
+        if (Object.keys(patch).length) { await api.update("members", { id: m.id }, patch); Object.assign(m, patch); }
+      }
+      render(); toast("انحفظت الأسماء والألوان");
     }, btn);
   }
 };
