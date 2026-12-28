@@ -136,7 +136,8 @@ const SLOTS = [
   ["carb", "مكرونة أو أرز", ["مكرونات", "أطباق جانبية"]], ["dessert", "الحلى", ["حلويات"]], ["drink", "المشروب", ["مشروبات"]]
 ];
 const SHOP = ["خضار وفواكه", "لحوم ودجاج", "ألبان وأجبان", "مواد جافة ومعلبات", "حلويات وخبز", "أدوات مطبخ وتغليف"];
-const COLORS = { purple: ["بنفسجي", "#a78bfa"], blue: ["أزرق", "#60a5fa"], green: ["أخضر", "#4ade80"], pink: ["وردي", "#f472b6"], red: ["أحمر", "#f87171"], orange: ["برتقالي", "#fb923c"], teal: ["فيروزي", "#22d3ee"] };
+const COLORS = { purple: ["بنفسجي", "#a78bfa"], blue: ["أزرق", "#3b82f6"], green: ["أخضر", "#4ade80"], pink: ["وردي", "#f472b6"], red: ["أحمر", "#f87171"], orange: ["برتقالي", "#fb923c"], sky: ["سماوي", "#7dd3fc"] };
+const ckey = c => c === "teal" || c === "yellow" || c === "silver" ? "sky" : c;
 const KINDS = { home: "طبخنا في البيت", out: "طلبنا من برا", ready: "أكل جاهز في البيت" };
 const TABS = [["today", "اليوم"], ["recipes", "دفتر الوصفات"], ["plan", "خطة 30 يوم"], ["alts", "البدائل"], ["shop", "المشتريات"], ["rota", "المناوبات"], ["rest", "المطاعم"], ["stats", "إحصائيات"], ["ideas", "الأفكار"]];
 const ORDER = { members: "sort", app_settings: "id", recipes: "created_at", plan_slots: "day", substitutions: "created_at", shopping_items: "created_at", rota: "day", meal_log: "day", restaurant_orders: "created_at", ideas: "created_at" };
@@ -215,7 +216,7 @@ const api = DEMO ? demoApi() : realApi();
 /* ================================ الحالة ================================ */
 const S = { ready: false, tab: "today", cat: "الكل", day: 1, data: {}, settings: { rota_visible: true, ramadan_start: null }, urls: {}, draft: null, draftOpen: false, netErr: "" };
 const D = () => S.data;
-const colorOf = id => { const m = (D().members || []).find(x => x.id === id); return m && COLORS[m.color] ? COLORS[m.color][1] : null; };
+const colorOf = id => { const m = (D().members || []).find(x => x.id === id); return m && COLORS[ckey(m.color)] ? COLORS[ckey(m.color)][1] : null; };
 const dotOf = id => { const c = colorOf(id); return c ? `<i class="dot" style="background:${c}"></i>` : ""; };
 const memberName = id => (D().members || []).find(m => m.id === id)?.name || "—";
 const recipeById = id => (D().recipes || []).find(r => r.id === id);
@@ -570,7 +571,7 @@ function settingsModal() {
   const m = D().members || [];
   openModal(`<div class="mh"><h3>الإعدادات</h3><button class="x" data-act="close" aria-label="إغلاق">✕</button></div>
   <form class="form" data-form="start"><div><label class="l" for="st">تاريخ أول يوم في رمضان</label><input class="field" id="st" type="date" name="start" value="${esc(S.settings.ramadan_start || "")}"></div><button class="btn small" type="submit">حفظ التاريخ</button></form>
-  <form class="form sec" data-form="names"><h3>أسماء أفراد العائلة</h3>${m.map((x, i) => `<div><label class="l" for="m${x.id}">الاسم ${i + 1}</label><input class="field" id="m${x.id}" name="m${x.id}" value="${esc(x.name)}" required><div class="sw" role="radiogroup" aria-label="اللون المفضل ${esc(x.name)}" style="margin-top:8px">${Object.entries(COLORS).map(([k, c]) => `<label title="${c[0]}"><input type="radio" name="c${x.id}" value="${k}" ${x.color === k ? "checked" : ""} aria-label="${c[0]}"><span style="background:${c[1]}"></span></label>`).join("")}</div></div>`).join("")}<button class="btn small" type="submit">حفظ الأسماء والألوان</button></form>
+  <form class="form sec" data-form="names"><h3>أسماء أفراد العائلة</h3>${m.map((x, i) => `<div><label class="l" for="m${x.id}">الاسم ${i + 1}</label><input class="field" id="m${x.id}" name="m${x.id}" value="${esc(x.name)}" required><div class="sw" role="radiogroup" aria-label="اللون المفضل ${esc(x.name)}" style="margin-top:8px">${Object.entries(COLORS).map(([k, c]) => `<label title="${c[0]}"><input type="radio" name="c${x.id}" value="${k}" ${ckey(x.color) === k ? "checked" : ""} aria-label="${c[0]}"><span style="background:${c[1]}"></span></label>`).join("")}</div></div>`).join("")}<button class="btn small" type="submit">حفظ الأسماء والألوان</button></form>
   <div class="sec"><h3>نسخة احتياطية</h3><p class="muted" style="margin:0">ملف فيه كل النصوص (بدون الصور). نزليه كل فترة، لأن الموقع بدون دخول.</p><div><button class="btn ghost small" data-act="backup">تنزيل النسخة</button></div></div>`);
 }
 
@@ -679,8 +680,8 @@ const FORMS = {
   async names(f, btn) {
     await run(async () => {
       for (const m of D().members) {
-        const v = f.elements["m" + m.id].value.trim(), ch = f.querySelector('input[name="c' + m.id + '"]:checked'), c = ch && COLORS[ch.value] ? ch.value : m.color;
-        const patch = {}; if (v && v !== m.name) patch.name = v; if (c && c !== m.color) patch.color = c;
+        const v = f.elements["m" + m.id].value.trim(), ch = f.querySelector('input[name="c' + m.id + '"]:checked'), c = ch && COLORS[ch.value] ? ch.value : ckey(m.color);
+        const patch = {}; if (v && v !== m.name) patch.name = v; if (c && c !== ckey(m.color)) patch.color = c;
         if (Object.keys(patch).length) { await api.update("members", { id: m.id }, patch); Object.assign(m, patch); }
       }
       render(); toast("انحفظت الأسماء والألوان");
