@@ -486,7 +486,11 @@ function vStats() {
   const best = rated.slice().sort((a, b) => b.rating - a.rating || b.day - a.day)[0];
   const total = os.reduce((a, o) => a + Number(o.amount || 0), 0);
   const card = (n, label, small) => `<div class="stat"><span class="statn" ${small ? 'style="font-size:20px"' : ""}>${n}</span><span class="muted">${label}</span></div>`;
+  const top = (d.members || []).map(m => { const mine = rota.filter(x => x.member_id === m.id); return { m, n: mine.length, done: mine.filter(x => x.done).length }; })
+    .filter(x => x.n > 0).sort((a, b) => b.n - a.n || b.done - a.done || a.m.sort - b.m.sort).slice(0, 3);
+  const medals = ["🥇", "🥈", "🥉"];
   return `<h2>إحصائيات</h2>
+  <section class="card form"><h3>توب 3 أكثر مناوبات</h3>${S.settings.rota_visible ? (top.length ? `<ol style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px">${top.map((x, i) => `<li class="cell" style="flex-direction:row;align-items:center;justify-content:space-between;gap:10px;${colorOf(x.m.id) ? "border-inline-start:6px solid " + colorOf(x.m.id) : ""}"><span style="font-size:22px">${medals[i]} <b>${esc(x.m.name)}</b></span><span class="muted">${x.n} مناوبة · أنجز ${x.done}</span></li>`).join("")}</ol>` : `<span class="muted">ما فيه مناوبات موزعة بعد.</span>`) : `<span class="muted">الجدول مخفي حالياً، اضغطي «إظهار الجدول» في المناوبات عشان يظهر الترتيب.</span>`}</section>
   <section class="card form"><h3>السفرة</h3><div class="row">${card(cnt("home"), "أيام طبخنا")}${card(cnt("out"), "أيام طلبنا من برا")}${card(cnt("ready"), "أيام أكل جاهز")}${card(logs.length + " / 30", "أيام انسجلت")}</div></section>
   <section class="card form"><h3>التقييم</h3><div class="row">${card(avg ? avg.toFixed(1) + " ★" : "—", "متوسط تقييم العائلة")}${card(best ? esc(String(best.actual).slice(0, 26)) : "—", best ? "أعلى وجبة تقييماً (يوم " + best.day + ")" : "أعلى وجبة تقييماً", true)}</div></section>
   <section class="card form"><h3>البيت</h3><div class="row">${card(items.filter(i => !i.bought).length, "نواقص باقية")}${card(items.filter(i => i.bought).length, "اشتريناه")}${card(rota.filter(r => r.done).length + " / 30", "مناوبات انتهت")}${card(recs.filter(r => r.tried).length + " / " + recs.length, "وصفات جربناها")}</div></section>
