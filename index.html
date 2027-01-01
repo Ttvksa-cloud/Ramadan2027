@@ -138,9 +138,9 @@ const SLOTS = [
 const SHOP = ["خضار وفواكه", "لحوم ودجاج", "ألبان وأجبان", "مواد جافة ومعلبات", "حلويات وخبز", "أدوات مطبخ وتغليف"];
 const COLORS = { purple: ["بنفسجي", "#a78bfa"], blue: ["أزرق", "#3b82f6"], green: ["أخضر", "#4ade80"], pink: ["وردي", "#f472b6"], red: ["أحمر", "#f87171"], orange: ["برتقالي", "#fb923c"], sky: ["سماوي", "#7dd3fc"] };
 const ckey = c => c === "teal" || c === "yellow" || c === "silver" ? "sky" : c;
-const KINDS = { home: "طبخنا في البيت", out: "طلبنا من برا", ready: "أكل جاهز في البيت" };
-const TABS = [["today", "اليوم"], ["recipes", "دفتر الوصفات"], ["plan", "خطة 30 يوم"], ["alts", "البدائل"], ["shop", "المشتريات"], ["rota", "المناوبات"], ["rest", "المطاعم"], ["stats", "إحصائيات"], ["ideas", "الأفكار"]];
-const ORDER = { members: "sort", app_settings: "id", recipes: "created_at", plan_slots: "day", substitutions: "created_at", shopping_items: "created_at", rota: "day", meal_log: "day", restaurant_orders: "created_at", ideas: "created_at" };
+const KINDS = { home: "طبخنا في البيت", out: "طلبنا من برا", ready: "تسخين (أكل جاهز في البيت)" };
+const TABS = [["today", "اليوم"], ["recipes", "دفتر الوصفات"], ["plan", "خطة 30 يوم"], ["suhoor", "سحور"], ["alts", "البدائل"], ["shop", "المشتريات"], ["rota", "المناوبات"], ["rest", "المطاعم"], ["stats", "إحصائيات"], ["ideas", "الأفكار"]];
+const ORDER = { members: "sort", app_settings: "id", recipes: "created_at", plan_slots: "day", substitutions: "created_at", shopping_items: "created_at", rota: "day", meal_log: "day", suhoor: "day", restaurant_orders: "created_at", ideas: "created_at" };
 
 /* ============================ طبقة البيانات ============================ */
 function realApi() {
@@ -185,11 +185,11 @@ function demoApi() {
     plan_slots: [], substitutions: [{ id: uid(), kind: "ingredient", original: "لحم غنم", replacement: "لحم بقر", notes: "", created_at: "2026-12-01T10:00:00Z" }],
     shopping_items: [{ id: uid(), category: "خضار وفواكه", name: "خيار وطماطم", bought: false, created_at: "2026-12-01T10:00:00Z" }],
     rota: Array.from({ length: 30 }, (_, i) => ({ day: i + 1, member_id: (i % 6) + 1, done: false })),
-    meal_log: [], restaurant_orders: [], ideas: []
+    meal_log: [], suhoor: [], restaurant_orders: [], ideas: []
   };
   const blobs = {};
   const copy = x => JSON.parse(JSON.stringify(x));
-  const pk = { app_settings: ["id"], members: ["id"], plan_slots: ["day", "slot"], rota: ["day"], meal_log: ["day"] };
+  const pk = { app_settings: ["id"], members: ["id"], plan_slots: ["day", "slot"], rota: ["day"], meal_log: ["day"], suhoor: ["day"] };
   const matchRow = (r, m) => Object.keys(m).every(k => r[k] === m[k]);
   return {
     async init() { return true; },
@@ -383,7 +383,7 @@ function render() {
   const app = $("#app");
   if (!S.ready) { app.innerHTML = `<div class="login center muted" style="justify-content:center">جاري التحميل...</div>`; return; }
   if (S.netErr) { app.innerHTML = `<div class="login center"><h1>سفرتنا في رمضان</h1><div class="card" style="color:var(--red)">${esc(S.netErr)}</div><button class="btn" data-act="retry">إعادة المحاولة</button></div>`; return; }
-  const views = { today: vToday, recipes: vRecipes, plan: vPlan, alts: vAlts, shop: vShop, rota: vRota, rest: vRest, stats: vStats, ideas: vIdeas };
+  const views = { today: vToday, recipes: vRecipes, plan: vPlan, suhoor: vSuhoor, alts: vAlts, shop: vShop, rota: vRota, rest: vRest, stats: vStats, ideas: vIdeas };
   app.innerHTML = `${DEMO ? `<div class="demo">نسخة تجريبية، بيانات وهمية وما تنحفظ</div>` : ""}
   <header class="top"><div class="wrap">
     <div class="brand"><svg width="44" height="44" viewBox="0 0 44 44" role="img" aria-label="هلال"><path d="M28 5 A18 18 0 1 0 39 30 A14 14 0 1 1 28 5 Z" fill="#e0b04f"/></svg><div><h1>سفرتنا في رمضان</h1><small>تنظيم العائلة لشهر رمضان</small></div></div>
@@ -424,6 +424,7 @@ function vToday() {
     ${log && log.rating ? `<div>تقييم العائلة: <span class="stars" role="img" aria-label="${log.rating} من 5">${stars(log.rating)}</span></div>` : ""}
     ${log && (log.photos || []).length ? `<div class="thumbs">${photoThumbs(log.photos, false)}</div>` : ""}
   </section>
+  ${(D().suhoor || []).find(x => x.day === d) ? `<section class="card"><span class="muted">سحور ${isToday ? "اليوم" : "هذا اليوم"}</span><div style="font-weight:700;font-size:18px">${esc((D().suhoor || []).find(x => x.day === d).meal)}</div></section>` : ""}
   ${logForm(d, log)}`;
 }
 
@@ -495,9 +496,19 @@ function vStats() {
   <section class="card form"><h3>السفرة</h3><div class="row">${card(cnt("home"), "أيام طبخنا")}${card(cnt("out"), "أيام طلبنا من برا")}${card(cnt("ready"), "أيام أكل جاهز")}${card(logs.length + " / 30", "أيام انسجلت")}</div></section>
   <section class="card form"><h3>التقييم</h3><div class="row">${card(avg ? avg.toFixed(1) + " ★" : "—", "متوسط تقييم العائلة")}${card(best ? esc(String(best.actual).slice(0, 26)) : "—", best ? "أعلى وجبة تقييماً (يوم " + best.day + ")" : "أعلى وجبة تقييماً", true)}</div></section>
   <section class="card form"><h3>البيت</h3><div class="row">${card(items.filter(i => !i.bought).length, "نواقص باقية")}${card(items.filter(i => i.bought).length, "اشتريناه")}${card(rota.filter(r => r.done).length + " / 30", "مناوبات انتهت")}${card(recs.filter(r => r.tried).length + " / " + recs.length, "وصفات جربناها")}</div></section>
-  <section class="card form"><h3>المطاعم</h3><div class="row">${card(total.toFixed(0), "إجمالي المصروف (ر.س)")}${card(os.length, "عدد الطلبات")}</div><span class="muted" style="font-size:14px">التفاصيل بالأسابيع والمطاعم في قسم «المطاعم».</span></section>`;
+  <section class="card form"><h3>المطاعم</h3><div class="row">${card(total.toFixed(0), "إجمالي المصروف (ر.س)")}${card(os.length, "عدد الطلبات")}${card(os.filter(o => o.dine === "takeaway").length, "طلبات سفري")}${card(os.filter(o => o.dine === "dinein").length, "أكل محلي في المطعم")}</div><span class="muted" style="font-size:14px">التفاصيل بالأسابيع والمطاعم في قسم «المطاعم».</span></section>`;
 }
 
+function vSuhoor() {
+  const d = S.day, rows = D().suhoor || [], cur = rows.find(x => x.day === d), tn = todayNum();
+  return `<h2>السحور</h2>${dayChips("sel-day", d)}
+  <form class="card form" data-form="suhoor" data-d="${d}"><div class="row" style="justify-content:space-between"><h3>سحور يوم ${d}${tn === d ? " (اليوم)" : ""}</h3><span class="muted">${cur ? "تعديل" : "ما انسجل بعد"}</span></div>
+  <div><label class="l" for="sm">وش السحور؟</label><textarea class="field" id="sm" name="meal" required>${esc(cur ? cur.meal : "")}</textarea></div>
+  <div class="two"><div><label class="l" for="sn">ملاحظات</label><input class="field" id="sn" name="notes" value="${esc(cur ? cur.notes : "")}"></div>
+  <div><label class="l" for="sr">تقييم العائلة</label><select class="field" id="sr" name="rating"><option value="">بدون</option>${[5, 4, 3, 2, 1].map(n => `<option value="${n}" ${cur && cur.rating === n ? "selected" : ""}>${stars(n)}</option>`).join("")}</select></div></div>
+  <button class="btn" type="submit">${cur ? "حفظ التعديل" : "حفظ السحور"}</button></form>
+  <section class="card form"><h3>كل السحورات</h3>${rows.length ? rows.map(x => `<div class="row" style="justify-content:space-between;flex-wrap:nowrap;border-bottom:1px solid var(--line);padding:6px 0;align-items:flex-start"><span><b>يوم ${x.day}:</b> ${esc(x.meal)}${x.notes ? ` <span class="muted">(${esc(x.notes)})</span>` : ""}</span>${x.rating ? `<span class="stars" role="img" aria-label="${x.rating} من 5">${stars(x.rating)}</span>` : ""}</div>`).join("") : `<span class="muted">ما انسجل أي سحور بعد.</span>`}</section>`;
+}
 function vRest() {
   const os = D().restaurant_orders || [], total = os.reduce((a, o) => a + Number(o.amount || 0), 0), by = {};
   os.forEach(o => { const b = by[o.restaurant] || (by[o.restaurant] = { n: 0, sum: 0, rn: 0, amt: 0 }); b.n++; b.amt += Number(o.amount || 0); if (o.rating) { b.sum += o.rating; b.rn++; } });
@@ -518,10 +529,11 @@ function vRest() {
   <div class="row"><div class="stat"><span class="statn">${total.toFixed(0)}</span><span class="muted">إجمالي المصروفات (ر.س)</span></div><div class="stat"><span class="statn">${os.length}</span><span class="muted">مرات الطلب</span></div><div class="stat"><span class="statn" style="font-size:20px">${esc(most || "—")}</span><span class="muted">أكثر مطعم طلبنا منه</span></div><div class="stat"><span class="statn" style="font-size:20px">${esc(rated || "—")}</span><span class="muted">أعلى تقييماً</span></div><div class="stat"><span class="statn">${logs.filter(l => l.kind === "home").length} / ${logs.filter(l => l.kind === "out").length}</span><span class="muted">أيام طبخنا / أيام طلبنا</span></div></div>
   ${monthCard}
   <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
-  <div style="flex:2 1 460px;display:flex;flex-direction:column;gap:12px">${os.length ? [...os].reverse().map(o => `<article class="card"><div class="row" style="justify-content:space-between;flex-wrap:nowrap;align-items:flex-start"><div><h3>${esc(o.restaurant)}</h3><span class="muted" style="font-size:14px">اليوم ${o.day}${o.items ? " · " + esc(o.items) : ""}</span>${o.notes ? `<div class="muted" style="font-size:14px">${esc(o.notes)}</div>` : ""}</div><div style="text-align:end"><div class="statn">${Number(o.amount).toFixed(2).replace(/\.00$/, "")} <span style="font-size:14px">ر.س</span></div>${o.rating ? `<span class="stars" role="img" aria-label="${o.rating} من 5">${stars(o.rating)}</span>` : ""}</div></div>
+  <div style="flex:2 1 460px;display:flex;flex-direction:column;gap:12px">${os.length ? [...os].reverse().map(o => `<article class="card"><div class="row" style="justify-content:space-between;flex-wrap:nowrap;align-items:flex-start"><div><h3>${esc(o.restaurant)} ${o.dine ? `<span class="tag ${o.dine === "dinein" ? "out" : "ready"}">${o.dine === "dinein" ? "محلي" : "سفري"}</span>` : ""}</h3><span class="muted" style="font-size:14px">اليوم ${o.day}${o.items ? " · " + esc(o.items) : ""}</span>${o.notes ? `<div class="muted" style="font-size:14px">${esc(o.notes)}</div>` : ""}</div><div style="text-align:end"><div class="statn">${Number(o.amount).toFixed(2).replace(/\.00$/, "")} <span style="font-size:14px">ر.س</span></div>${o.rating ? `<span class="stars" role="img" aria-label="${o.rating} من 5">${stars(o.rating)}</span>` : ""}</div></div>
   <div class="row" style="margin-top:10px">${o.invoice_path && S.urls[o.invoice_path] ? `<div class="thumb"><img src="${esc(S.urls[o.invoice_path])}" alt="الفاتورة" data-act="photo" data-p="${esc(o.invoice_path)}"></div>` : ""}<span class="tag home">الفاتورة مرفقة</span><button class="btn danger small" data-act="order-del" data-id="${esc(o.id)}">حذف الطلب</button></div></article>`).join("") : `<div class="card muted">ما سجلتوا أي طلب من برا لحد الحين.</div>`}</div>
   <form class="card form" data-form="order" style="flex:1 1 300px"><h3>تسجيل طلب جديد</h3>
   <div class="two"><div><label class="l" for="od">اليوم</label><select class="field" id="od" name="day">${Array.from({ length: 30 }, (_, i) => `<option value="${i + 1}" ${(todayNum() || S.day) === i + 1 ? "selected" : ""}>${i + 1}</option>`).join("")}</select></div><div><label class="l" for="oa">المبلغ (ر.س)</label><input class="field" id="oa" name="amount" inputmode="decimal" required></div></div>
+  <div><label class="l" for="odn">سفري أو محلي؟</label><select class="field" id="odn" name="dine"><option value="takeaway">سفري (نطلب ونجيب البيت)</option><option value="dinein">محلي (أكلنا في المطعم)</option></select></div>
   <div><label class="l" for="orr">اسم المطعم</label><input class="field" id="orr" name="restaurant" required></div>
   <div><label class="l" for="oi">الطلبات</label><input class="field" id="oi" name="items"></div>
   <div><label class="l" for="ort">التقييم</label><select class="field" id="ort" name="rating"><option value="">بدون</option>${[5, 4, 3, 2, 1].map(n => `<option value="${n}">${stars(n)}</option>`).join("")}</select></div>
@@ -666,13 +678,22 @@ const FORMS = {
     if (!S.draft || !S.draft.photos.length) { toast("لازم ترفعين صورة الفاتورة أول", true); return; }
     await run(async () => {
       const day = +f.day.value;
-      const r = await api.insert("restaurant_orders", { day, restaurant: f.restaurant.value.trim(), items: f.items.value.trim(), amount, invoice_path: S.draft.photos[0], rating: f.rating.value ? +f.rating.value : null, notes: f.notes.value.trim() || null });
+      const r = await api.insert("restaurant_orders", { day, restaurant: f.restaurant.value.trim(), items: f.items.value.trim(), amount, invoice_path: S.draft.photos[0], dine: f.dine.value === "dinein" ? "dinein" : "takeaway", rating: f.rating.value ? +f.rating.value : null, notes: f.notes.value.trim() || null });
       D().restaurant_orders.push(r);
       if (!(D().meal_log || []).some(l => l.day === day)) {
         const row = { day, kind: "out", planned: null, actual: "طلب من " + r.restaurant + (r.items ? ": " + r.items : ""), cook_member_id: null, notes: null, photos: [] };
         const s = await api.upsert("meal_log", row, "day"); D().meal_log.push(s || row); D().meal_log.sort((a, b) => a.day - b.day);
       }
       S.draft = null; render(); refreshPhotos(); toast("انحفظ الطلب");
+    }, btn);
+  },
+  async suhoor(f, btn) {
+    const day = +f.dataset.d;
+    await run(async () => {
+      const row = { day, meal: f.meal.value.trim(), notes: f.notes.value.trim() || null, rating: f.rating.value ? +f.rating.value : null, updated_at: new Date().toISOString() };
+      const sv = await api.upsert("suhoor", row, "day");
+      D().suhoor = (D().suhoor || []).filter(x => x.day !== day).concat([sv || row]).sort((a, b) => a.day - b.day);
+      render(); toast("انحفظ السحور");
     }, btn);
   },
   async idea(f, btn) { await run(async () => { const r = await api.insert("ideas", { body: f.body.value.trim() }); D().ideas.push(r); render(); toast("انضافت الفكرة"); }, btn); },
